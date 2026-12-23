@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101623" />
+    <meta
+      name="description"
+      content="Hóa thân thành KEZ, một AI trực đêm. Chỉ huy ba nhân viên dữ liệu để chiếc xe buýt quay lại đón một em nhỏ."
+    />
+    <title>Trạm Số 0 • Ca trực của KEZ</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        --milk: #fff3d8;
+        --sun: #ffda84;
+        --muted: #b1bfd5;
+        --bg: #0e1421;
+        --line: #35435a;
+        --ink: #66eaca;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: #f4f4ef;
+        font:
+          16px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        background: #24344c;
+        border: 1px solid #475975;
+        border-radius: 7px;
+        padding: 10px 14px;
+        min-height: 44px;
+        font-weight: 600;
+        transition: background 0.15s;
+      }
+      button:hover {
+        background: #364b67;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--sun);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+      ::selection {
+        color: #142131;
+        background: var(--sun);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      main {
+        width: min(96%, 1450px);
+        margin: auto;
+        padding: clamp(12px, 3vh, 34px) 0;
+      }
+      header,
+      .shift,
+      .mast,
+      .readout,
+      .worker,
+      .zoom,
+      .controls,
+      .tabs,
+      .record,
+      .meta,
+      .tag,
+      .measure {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .mast,
+      .meta,
+      .record {
+        justify-content: space-between;
+      }
+      header {
+        gap: 14px;
+        margin: 0 0 clamp(14px, 2.4vh, 26px);
+      }
+      #logo {
+        width: clamp(166px, 17vw, 228px);
+        height: auto;
+      }
+      .shift {
+        gap: 14px;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .shift strong {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--milk);
+      }
+      .signal,
+      .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ink);
+        flex: none;
+      }
+      .signal {
+        background: #74edc5;
+        box-shadow: 0 0 10px #74edc58c;
+      }
+      .time {
+        font: 700 15px monospace;
+        color: var(--sun);
+        padding: 2px 0 2px 14px;
+        border-left: 1px solid var(--line);
+      }
+      .game {
+        display: grid;
+        grid-template-columns: minmax(0, 2.27fr) minmax(344px, 1fr);
+        border: 1px solid #35455c;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #172234;
+        box-shadow: 0 18px 50px #01030a55;
+      }
+      .map {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: #131d2d;
+      }
+      .scene {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        overflow: hidden;
+        background: #171f30;
+        isolation: isolate;
+      }
+      #office {
+        width: 100%;
+        height: auto;
+        max-height: max(470px, 70vh);
+        object-fit: contain;
+        transform-origin: 50% 54%;
+        transition: transform 0.2s;
+      }
+      .zoom {
+        position: absolute;
+        right: 13px;
+        top: 14px;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .zoom button {
+        display: grid;
+        place-items: center;
+        min-height: 40px;
+        min-width: 40px;
+        padding: 7px;
+        background: #101825e8;
+        border-color: #48556c;
+      }
+      .zoom button:hover {
+        background: #374968;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tag {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        gap: 8px;
+        padding: 7px 11px;
+        background: #101824ed;
+        border: 1px solid #425066;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .readout {
+        border-top: 1px solid var(--line);
+        min-height: 84px;
+        gap: 15px;
+        padding: 14px 20px;
+        line-height: 1.42;
+        background: #142033;
+      }
+      .readout canvas {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        background: #253750;
+        border: 1px solid #455672;
+        border-radius: 9px;
+      }
+      .readout strong {
+        font-size: 15px;
+        color: var(--sun);
+      }
+      .readout p {
+        color: #dbe2ed;
+        font-size: 15px;
+      }
+      .desk {
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .mast {
+        padding: 16px clamp(16px, 1.65vw, 26px);
+        font-weight: 700;
+        font-size: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      #count {
+        font:
+          600 14px ui-monospace,
+          monospace;
+        color: var(--ink);
+      }
+      .tabs {
+        padding: 15px clamp(16px, 1.65vw, 26px) 0;
+        gap: 6px;
+      }
+      .tabs span {
+        flex: 1;
+        border-top: 4px solid #344560;
+        padding: 7px 0 0;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tabs .current {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .tabs .past {
+        border-color: #71d6bb;
+        color: #92d4c6;
+      }
+      .tabs svg {
+        width: 14px;
+        height: 14px;
+      }
+      .content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 1;
+        padding: clamp(16px, 1.65vw, 26px);
+        gap: 16px;
+      }
+      .worker {
+        gap: 11px;
+      }
+      .worker canvas {
+        width: 50px;
+        height: 50px;
+        flex: none;
+        border: 1px solid #42526b;
+        border-radius: 9px;
+        background: #24324b;
+      }
+      .worker b {
+        color: var(--ink);
+        font-size: 19px;
+      }
+      .worker small {
+        display: block;
+        color: #bccae1;
+        font-size: 14px;
+      }
+      .content h2 {
+        font-size: clamp(23px, 2vw, 30px);
+        font-weight: 740;
+        line-height: 1.17;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+        color: var(--milk);
+      }
+      .content p {
+        font-size: 16px;
+        color: #e2e7f2;
+      }
+      .primary {
+        background: var(--sun);
+        color: #232234;
+        border-color: #ffdb8b;
+        min-height: 51px;
+        border-bottom: 4px solid #c38b43;
+        width: 100%;
+        font-size: 16px;
+      }
+      .primary:hover {
+        background: #ffe5a4;
+      }
+      .record {
+        gap: 10px;
+        padding: 6px 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .record b {
+        color: var(--milk);
+        text-align: right;
+        font:
+          700 14px/1.45 ui-monospace,
+          monospace;
+      }
+      .record + .record {
+        border-top: 1px dashed #38485f;
+      }
+      #evidence {
+        background: #101a2a;
+        padding: 6px 13px;
+        border-radius: 8px;
+      }
+      #actions {
+        display: grid;
+        gap: 8px;
+      }
+      .answer {
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 15px;
+        line-height: 1.32;
+        padding: 10px 12px;
+        font-weight: 550;
+      }
+      .answer span {
+        color: var(--ink);
+        font:
+          700 14px ui-monospace,
+          monospace;
+      }
+      .answer[data-bad] {
+        background: #412c35;
+        border-color: #b47578;
+      }
+      .answer[data-bad] span {
+        color: #ffb29e;
+      }
+      #feedback {
+        color: #ffd1af;
+        font-size: 15px;
+      }
+      #feedback:empty {
+        display: none;
+      }
+      .controls {
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .controls button {
+        padding: 9px 11px;
+        font-size: 14px;
+        flex: 1;
+        white-space: nowrap;
+      }
+      .controls button:last-child {
+        flex-basis: 100%;
+      }
+      .measure {
+        gap: 5px;
+      }
+      .measure i {
+        height: 4px;
+        flex: 1;
+        background: #3b4b63;
+      }
+      .measure i.on {
+        background: var(--ink);
+      }
+      .meta {
+        padding: 15px 1px 0;
+        font-size: 13px;
+        color: #a7b7ce;
+        gap: 10px;
+      }
+      .meta span:last-child {
+        text-align: right;
+      }
+      .meta strong {
+        color: #efdbac;
+      }
+      .content .quote {
+        border-top: 1px solid #43536a;
+        padding-top: 15px;
+        color: var(--sun);
+        font-size: 18px;
+      }
+      #panel.play {
+        gap: 13px;
+      }
+      #panel.play h2 {
+        font-size: 23px;
+      }
+      @media (min-width: 941px) and (max-height: 790px) {
+        main {
+          padding-top: 12px;
+        }
+        header {
+          margin-bottom: 12px;
+        }
+        .mast {
+          padding-block: 13px;
+        }
+        .tabs {
+          padding-top: 12px;
+        }
+        .content {
+          gap: 13px;
+          padding-block: 15px;
+        }
+        #office {
+          max-height: 70vh;
+        }
+        .readout {
+          min-height: 75px;
+          padding-block: 10px;
+        }
+        .meta {
+          padding-top: 10px;
+        }
+        .content .worker canvas {
+          width: 42px;
+          height: 42px;
+        }
+      }
+      @media (max-width: 940px) {
+        main {
+          width: min(96%, 740px);
+        }
+        .game {
+          grid-template-columns: 1fr;
+        }
+        .desk {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        .mast {
+          padding: 12px 16px;
+        }
+        .content {
+          padding: 16px;
+          gap: 12px;
+        }
+        .tabs {
+          padding-top: 12px;
+        }
+        .tabs span {
+          font-size: 13px;
+        }
+        .readout {
+          min-height: 70px;
+          padding: 11px 16px;
+        }
+        .readout canvas {
+          width: 42px;
+          height: 42px;
+        }
+        .readout p {
+          font-size: 14px;
+        }
+        .worker canvas {
+          width: 42px;
+          height: 42px;
+        }
+        #office {
+          max-height: unset;
+        }
+        .controls button:last-child {
+          flex-basis: auto;
+        }
+        .meta {
+          padding-bottom: 10px;
+        }
+        .meta span:last-child {
+          max-width: 47%;
+        }
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 10px 0;
+          width: 100%;
+        }
+        header,
+        .meta {
+          padding-inline: 14px;
+        }
+        .shift > span {
+          display: none;
+        }
+        .shift {
+          font-size: 13px;
+          gap: 10px;
+        }
+        .time {
+          font-size: 14px;
+          padding-left: 10px;
+        }
+        header {
+          margin: 0 0 10px;
+        }
+        #logo {
+          width: 140px;
+        }
+        .game {
+          border-radius: 0;
+          border-inline: none;
+        }
+        .tag {
+          top: 7px;
+          left: 8px;
+          padding: 4px 7px;
+          font-size: 11px;
+        }
+        .zoom {
+          right: 6px;
+          top: 6px;
+          gap: 4px;
+        }
+        .zoom button {
+          min-width: 34px;
+          min-height: 34px;
+          padding: 6px;
+        }
+        .zoom svg {
+          width: 17px;
+          height: 17px;
+        }
+        .mast {
+          padding: 9px 15px;
+        }
+        .tabs {
+          padding: 10px 15px 0;
+        }
+        .tabs span {
+          padding-top: 3px;
+        }
+        .readout {
+          padding: 8px 13px;
+          gap: 11px;
+        }
+        .readout strong {
+          font-size: 14px;
+        }
+        .readout p {
+          font-size: 14px;
+        }
+        .content {
+          padding: 12px 15px 16px;
+          gap: 11px;
+        }
+        .content h2,
+        #panel.play h2 {
+          font-size: 21px;
+        }
+        .content p {
+          font-size: 15px;
+        }
+        .content .worker {
+          display: none;
+        }
+        .meta {
+          font-size: 12px;
+        }
+        .answer {
+          font-size: 14px;
+        }
+        .controls {
+          gap: 5px;
+        }
+        .controls button {
+          font-size: 13px;
+          padding: 8px 7px;
+        }
+        .record {
+          padding-block: 4px;
+        }
+        .primary {
+          min-height: 47px;
+        }
+        .readout canvas {
+          width: 38px;
+          height: 38px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><canvas id="logo" width="100" height="22" role="img" aria-label="Trạm Số 0">Trạm Số 0</canvas></h1>
+        <div class="shift">
+          <span>Trung tâm điều phối</span><strong><i class="signal"></i><span id="shift">Ca đêm</span></strong
+          ><time id="clock" class="time">05:12</time>
+        </div>
+      </header>
+      <div class="game">
+        <section class="map" aria-label="Văn phòng 3D">
+          <div class="scene">
+            <canvas
+              id="office"
+              width="460"
+              height="296"
+              role="img"
+              aria-label="Văn phòng pixel. Dò ở kho bên trái, Vá đứng cạnh van giữa phòng, Gác ở phòng kiểm thử bên phải. Ngoài phố có một em nhỏ đang chờ xe."
+            ></canvas>
+            <div class="tag"><i class="dot"></i><span id="tag">Chờ lệnh của KEZ</span></div>
+            <div class="zoom">
+              <button id="zoomIn" aria-label="Phóng to văn phòng" title="Phóng to">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></button
+              ><button id="zoomOut" aria-label="Thu nhỏ văn phòng" title="Thu nhỏ">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button
+              ><button id="reset" aria-label="Xem toàn cảnh" title="Xem toàn cảnh">
+                <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="readout" role="status">
+            <canvas id="portrait" width="32" height="32" aria-hidden="true"></canvas>
+            <div>
+              <strong id="speaker">KEZ · AI Data Engineer</strong>
+              <p id="activity"></p>
+            </div>
+          </div>
+        </section>
+        <section class="desk" aria-label="Bàn điều phối">
+          <div class="mast"><span id="mission">Khôi phục trạm xe buýt</span><span id="count"></span></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="content" id="panel"></div>
+        </section>
+      </div>
+      <footer class="meta">
+        <span><strong>Trạm Số 0</strong> · Một ca trực của KEZ</span
+        ><span>Game mô phỏng · Dữ liệu minh họa</span>
+      </footer>
+      <noscript>Vui lòng bật JavaScript để điều khiển các nhân viên trong văn phòng.</noscript>
+    </main>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        canvas = $('office'),
+        ctx = canvas.getContext('2d', { alpha: false }),
+        tiny = matchMedia('(prefers-reduced-motion: reduce)');
+      let g = ctx;
+      const dark = '#10192f',
+        mint = '#66eaca',
+        orange = '#ffbd79',
+        lilac = '#c8b5ff',
+        gold = '#ffda80',
+        paper = '#fff1c9',
+        white = '#e1f6ff';
+      function r(x, y, w, h, c) {
+        g.fillStyle = c;
+        g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+      function line(a, b, c, t = 1) {
+        let n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
+        for (let i = 0; i <= n; i++) r(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, t, t, c);
+      }
+      const P = (x, y, z = 0) => [Math.round(218 + x - y), Math.round(82 + (x + y) / 2 - z)];
+      // Orthographic projection: +x and +y travel down opposite diagonals, z goes up.
+      function plane(x, y, z, w, d, c) {
+        for (let i = 0; i < w + d; i++) {
+          let u = Math.max(0, i - d),
+            v = Math.min(i, w),
+            p = P(x + u, y + i - u, z);
+          r(p[0], p[1], (v - u) * 2 + 1, 1, c);
+        }
+      }
+      function box(x, y, z, w, d, h, top, left, right) {
+        let a = P(x + w, y + d, z + h);
+        for (let i = 0; i < w; i++) r(a[0] - i - 1, a[1] - Math.floor(i / 2), 1, h, left);
+        for (let i = 0; i < d; i++) r(a[0] + i, a[1] - Math.floor(i / 2), 1, h, right);
+        plane(x, y, z + h, w, d, top);
+      }
+      function word() {
+        g = $('logo').getContext('2d');
+        const chars = [
+          '11111/00100/00100/00100/00100/00100/00100',
+          '11110/10001/10001/11110/10100/10010/10001',
+          '01110/10001/10001/11111/10001/10001/10001',
+          '10001/11011/10101/10101/10001/10001/10001',
+          '01111/10000/10000/01110/00001/00001/11110',
+          '01110/10001/10001/10001/10001/10001/01110',
+          '01110/10001/10011/10101/11001/10001/01110',
+        ];
+        g.canvas.width = 100;
+        g.canvas.height = 22;
+        chars.forEach((s, i) => {
+          let a = [0, 12, 24, 36, 53, 65, 84][i],
+            c = i > 3 ? gold : paper;
+          s.split('/').forEach((row, j) =>
+            [...row].forEach((v, k) => {
+              if (v === '1') r(a + k * 2, j * 2 + 5, 2, 2, c);
+            }),
+          );
+        });
+        r(28, 20, 2, 2, paper);
+        r(67, 2, 2, 2, gold);
+        r(69, 0, 2, 2, gold);
+        r(71, 2, 2, 2, gold);
+        r(74, 0, 3, 2, gold);
+        g = ctx;
+      }
+      const people = [
+        { name: 'Dò', c: mint, hair: '#21425c', coat: '#188e91', from: [62, 120], to: [38, 72] },
+        { name: 'Vá', c: orange, hair: '#9c4335', coat: '#d8663c', from: [94, 43], to: [96, 91] },
+        { name: 'Gác', c: lilac, hair: '#514076', coat: '#8667c9', from: [156, 86], to: [143, 39] },
+        { name: 'KEZ', c: gold },
+      ];
+      function sprite(i, x, y, step = 0, work = false, blink = false) {
+        let { c, hair, coat } = people[i],
+          ink = '#10182b';
+        x = Math.round(x);
+        y = Math.round(y);
+        function f(a, b, w, h, col) {
+          r(x + a, y - b, w, h, col);
+        }
+        if (i === 3) {
+          f(-5, 6, 4, 6, ink);
+          f(2, 6, 4, 6, ink);
+          f(-7, 14, 14, 11, ink);
+          f(-5, 12, 10, 8, '#eb9450');
+          f(-4, 12, 7, 6, gold);
+          f(-2, 9, 4, 2, ink);
+          f(-10, 20, 20, 6, ink);
+          f(-8, 24, 16, 13, ink);
+          f(-6, 25, 12, 2, ink);
+          f(-7, 22, 14, 10, '#efbf6b');
+          f(-6, 23, 12, 2, paper);
+          f(-6, 21, 12, 8, '#183446');
+          f(-4, 19, 2, blink ? 1 : 4, mint);
+          f(2, 19, 2, blink ? 1 : 4, mint);
+          f(-1, 27, 2, 3, ink);
+          f(-2, 29, 4, 3, orange);
+          f(-9, 10, 3, 5, gold);
+          f(7, 10, 3, 5, gold);
+          return;
+        }
+        const bob = step ? 1 : 0;
+        f(-7, 5, 5, 4 + bob, ink);
+        f(2, 5, 5, 5 - bob, ink);
+        y -= bob;
+        f(-8, 12, 16, 9, ink);
+        f(-6, 11, 12, 7, coat);
+        f(-4, 10, 8, 5, c);
+        f(-1, 9, 3, 3, paper);
+        f(-10, 10, 4, 5, ink);
+        f(-9, 9, 3, 3, c);
+        f(6, work ? 14 : 10, work ? 8 : 4, 5, ink);
+        f(7, work ? 13 : 9, work ? 6 : 2, 3, c);
+        // Dò has cat ears, Vá a mechanic's helmet, Gác a violet headset.
+        if (i === 0) {
+          for (const a of [-9, 4]) {
+            f(a, 27, 6, 7, ink);
+            f(a + 1, 25, 4, 4, c);
+          }
+        }
+        if (i === 2) {
+          f(-3, 28, 6, 5, ink);
+          f(-2, 27, 4, 3, c);
+          f(-1, 24, 2, 3, ink);
+        }
+        f(-11, 21, 22, 10, ink);
+        f(-9, 23, 18, 14, ink);
+        f(-6, 24, 12, 3, ink);
+        f(-9, 20, 18, 8, coat);
+        f(-7, 22, 14, 11, c);
+        f(-5, 22, 10, 2, paper);
+        f(-6, 18, 15, 6, hair);
+        f(-4, 19, 11, 8, hair);
+        f(-3, 17, 3, blink ? 1 : 4, white);
+        f(4, 17, 3, blink ? 1 : 4, white);
+        f(0, 13, 3, 1, c);
+        if (i === 0) {
+          f(-11, 19, 3, 6, c);
+          f(-6, 14, 2, 1, '#ffaf97');
+          f(7, 14, 2, 1, '#ffaf97');
+        } else if (i === 1) {
+          f(-8, 24, 16, 4, ink);
+          f(-5, 26, 10, 3, ink);
+          f(-7, 23, 14, 3, orange);
+          f(-4, 25, 8, 2, gold);
+          f(-11, 21, 23, 2, gold);
+          f(-1, 25, 3, 5, paper);
+          f(-7, 18, 2, 6, gold);
+        } else {
+          f(-12, 19, 5, 7, ink);
+          f(-11, 18, 3, 5, lilac);
+          f(9, 19, 3, 7, ink);
+          f(9, 18, 2, 5, lilac);
+          f(-8, 12, 6, 1, lilac);
+          f(-3, 13, 2, 2, paper);
+        }
+      }
+      word();
+      function portrait(el, i) {
+        g = el.getContext('2d');
+        g.clearRect(0, 0, 32, 32);
+        sprite(i, 15, 31);
+        g = ctx;
+      }
+      const layer = document.createElement('canvas');
+      layer.width = 460;
+      layer.height = 296;
+      function skyline() {
+        let seed = 181;
+        const random = (n) => {
+          seed = (seed * 16807) % 2147483647;
+          return Math.floor((seed / 2147483647) * n);
+        };
+        for (let y = 0; y < 170; y++) {
+          let i = Math.floor(y / 19);
+          r(0, y, 460, 1, `rgb(${24 + 5 * i},${35 + 4 * i},${67 + 6 * i})`);
+        }
+        for (let i = 0; i < 80; i++) r(random(460), random(79), 1, 1, '#637ca4');
+        for (let j = 0; j < 3; j++) {
+          let x = -10;
+          while (x < 460) {
+            let w = 20 + random(35),
+              y = 23 + j * 48 + random(58);
+            let c = ['#303f6c', '#21365a', '#172844'][j];
+            r(x, y, w, 210, c);
+            r(x + 3, y - 6, w / 2, 8, c);
+            r(x + 10, y - 12, 1, 12, c);
+            r(x + 10, y - 12, 1, 2, '#e47a79');
+            for (let a = x + 4; a < x + w - 2; a += 6)
+              for (let b = y + 5; b < 215; b += 9)
+                r(
+                  a,
+                  b,
+                  random(2) ? 3 : 2,
+                  4,
+                  random(9) < 2 ? (random(3) ? '#6082ac' : '#c49d82') : ['#3e4c73', '#293c60', '#1c3050'][j],
+                );
+            x += w + random(4);
+          }
+        }
+        r(0, 208, 460, 90, '#122039');
+        for (let i = 0; i < 500; i++) r(random(460), 210 + random(86), 2 + random(10), 1, '#1c2d48');
+        for (let x = 0; x < 460; x += 3) {
+          let y = 280 - Math.round((x - 247) * 0.5);
+          r(x, y, 3, 150, '#203653');
+        }
+        for (let i = 0; i < 160; i++) {
+          let x = 272 + random(190);
+          r(x, 284 - (x - 247) / 2 + random(61), 3 + random(7), 1, '#304b67');
+        }
+        for (let y = -4; y < 229; y += 29) line(P(264, y, -12), P(264, y + 12, -12), '#8a97a0', 2);
+        box(190, -28, -17, 46, 221, 9, '#435875', '#1c2b49', '#243250');
+        for (let i = -26; i < 195; i += 13) line(P(198, i, -8), P(236, i, -8), '#344b64');
+        line(P(235, -20, -8), P(235, 192, -8), '#74818d', 2);
+        box(-2, 0, -20, 202, 172, 12, '#324868', '#131d32', '#1e2c46');
+        box(-1, 0, -8, 200, 170, 7, '#4f6282', '#304361', '#3b4b69');
+        for (let x = 0; x < 196; x += 14)
+          for (let y = 0; y < 168; y += 14)
+            plane(
+              x,
+              y,
+              0,
+              14,
+              14,
+              x < 76
+                ? y > 90
+                  ? '#605581'
+                  : '#695c88'
+                : x > 132
+                  ? y < 112
+                    ? '#4b6d69'
+                    : '#526581'
+                  : y < 107
+                    ? '#996d53'
+                    : '#546785',
+            );
+        for (let x = 0; x <= 196; x += 14) line(P(x, 0), P(x, 168), '#1a263e28');
+        for (let y = 0; y <= 168; y += 14) line(P(0, y), P(196, y), '#1a263e28');
+        box(-5, -6, 0, 6, 175, 63, '#8999ad', '#334660', '#354968');
+        box(0, -6, 0, 198, 6, 63, '#8999ad', '#485b76', '#2a3959');
+        for (let d of [-1, 1]) {
+          const T = (i, z) => (d === 1 ? P(i, 0, z) : P(0, i, z));
+          let w = d === 1 ? 192 : 162;
+          for (let j = 6; j < w - 20; j += 31) {
+            for (let i = j; i < j + 26; i++) {
+              let [a, b] = T(i, 53);
+              r(a, b, 1, 34, '#172944');
+              r(a, b + 1, 1, 2, '#7191a3');
+              r(a, b + 4, 1, 25, '#5b7198');
+              let h = 8 + ((Math.floor((i + 9) / 9) * 17) % 12);
+              r(a, b + 29 - h, 1, h, '#394c70');
+              if (i % 5 === 1) r(a, b + 23, 1, 2, '#e7b98b');
+              if (i % 11 === 2) r(a, b + 8, 1, 5, '#41618c');
+              r(a, b + 31, 1, 2, '#607890');
+            }
+            line(T(j + 13, 52), T(j + 13, 21), '#1a304d', 2);
+            line(T(j, 33), T(j + 25, 33), '#172944', 2);
+          }
+          line(T(0, 59), T(w, 59), '#c7d7d8', 1);
+          line(T(1, 57), T(w, 57), '#719baa', 1);
+          line(T(0, 4), T(w, 4), '#1d2c4b', 3);
+          for (let i = 19; i < w; i += 60) {
+            line(T(i, 56), T(i + 17, 56), '#ffcc89', 2);
+            line(T(i, 56), T(i + 16, 56), paper);
+          }
+        }
+        box(-5, -6, 62, 7, 175, 2, '#adb8c6', '#39455f', '#566985');
+        box(-4, -6, 62, 203, 7, 2, '#bac2cc', '#758297', '#394561');
+        box(-5, 165, 0, 7, 5, 63, '#a4bbca', '#233654', '#4b627d');
+        box(193, -5, 0, 6, 6, 63, '#adc7d5', '#39506c', '#233654');
+        for (let [u, v, w, d, c] of [
+          [17, 101, 58, 47, '#536e7e'],
+          [54, 10, 69, 50, '#8c7270'],
+          [137, 49, 50, 60, '#656487'],
+          [92, 115, 71, 39, '#52617a'],
+        ]) {
+          plane(u, v, 1, w, d, '#42536e');
+          plane(u + 2, v + 2, 1, w - 4, d - 4, c);
+        }
+        // Low partitions leave a clear walking lane to each machine.
+        for (let [x, y, w, d] of [
+          [72, 1, 4, 36],
+          [72, 42, 4, 17],
+          [72, 113, 4, 48],
+          [131, 1, 4, 22],
+          [131, 48, 4, 27],
+          [131, 101, 4, 64],
+          [1, 99, 28, 4],
+          [132, 108, 28, 4],
+          [178, 108, 18, 4],
+          [79, 110, 14, 4],
+        ]) {
+          box(x, y, 0, w, d, 15, '#a6a3ae', '#37344c', '#293248');
+          box(x, y, 14, w, d, 3, '#8a94a8', '#515d77', '#475369');
+        }
+        for (let [x, y, style] of [
+          [152, 16, 1],
+          [173, 16, 1],
+          [10, 49, 0],
+          [10, 71, 0],
+          [10, 93, 0],
+        ])
+          rack(x, y, style);
+        plant(14, 19);
+        plant(53, 24);
+        plant(186, 99);
+        plant(12, 149);
+        plant(129, 14);
+        plant(184, 148);
+        plant(58, 154);
+        for (let [x, y, dx, dy] of [
+          [23, 81, 54, 81],
+          [54, 81, 80, 94],
+          [80, 94, 122, 94],
+          [122, 94, 122, 31],
+          [122, 31, 156, 31],
+        ]) {
+          let a = P(x, y, 3),
+            b = P(dx, dy, 3);
+          line(a, b, dark, 6);
+          line(a, b, '#35506c', 5);
+          line(a, b, '#94b7c3', 2);
+          line(a, b, '#c0dee1');
+        }
+        for (let [x, y] of [
+          [35, 81],
+          [51, 81],
+          [106, 94],
+          [122, 44],
+          [122, 64],
+          [122, 87],
+        ])
+          box(x, y, 1, 5, 6, 6, '#aec4cb', '#485978', '#38516d');
+        desk(25, 108, 0);
+        desk(63, 18, 1);
+        desk(152, 52, 2);
+        desk(103, 133, 3);
+        for (let [x, y] of [
+          [75, 91],
+          [86, 91],
+        ])
+          box(x, y, 1, 7, 11, 6, '#6a8596', '#324459', '#1e2d49');
+        box(77, 89, 4, 14, 13, 8, '#c08555', '#874741', '#683543');
+        box(82, 94, 12, 4, 4, 5, paper, '#d18b47', '#b36135');
+        let [xx, yy] = P(83, 95, 17);
+        r(xx - 8, yy - 3, 16, 6, '#582f32');
+        r(xx - 6, yy - 5, 12, 10, '#792f2d');
+        r(xx - 5, yy - 4, 10, 8, orange);
+        r(xx - 7, yy - 2, 14, 4, orange);
+        r(xx - 4, yy - 2, 8, 4, '#913e31');
+        for (let k = 0; k < 6; k++)
+          box(4 + k * 6, 165, -5, 4, 2, 2, k % 2 ? gold : '#435275', '#536b7e', '#47507c');
+        let [a, b] = P(221, 81, -8);
+        r(a - 1, b - 29, 3, 29, dark);
+        r(a, b - 28, 1, 27, '#bcd0d4');
+        r(a - 7, b - 36, 15, 15, dark);
+        r(a - 6, b - 35, 13, 13, gold);
+        r(a - 3, b - 33, 7, 9, dark);
+        r(a - 1, b - 31, 3, 5, gold);
+        r(a - 7, b - 1, 14, 2, '#243855');
+        streetLamp();
+      }
+      function kid(offset) {
+        let [i, j] = P(222 + offset * 22, 62 + offset * 9, -8);
+        r(i - 6, j - 1, 15, 2, '#1b2b43');
+        r(i - 3, j - 6, 3, 6, dark);
+        r(i + 2, j - 6, 3, 6, dark);
+        r(i - 5, j - 11, 11, 8, '#da802c');
+        r(i - 4, j - 12, 8, 8, gold);
+        r(i - 5, j - 17, 11, 8, '#eda032');
+        r(i - 3, j - 19, 7, 3, gold);
+        r(i - 4, j - 17, 10, 5, gold);
+        r(i, j - 15, 6, 4, '#ffba84');
+        r(i + 3, j - 15, 1, 2, dark);
+        r(i - 7, j - 11, 3, 6, '#c35b3f');
+      }
+      function streetLamp() {
+        for (let s of [0, 1]) {
+          let [q, v] = P(229, 120 + s * 4, -8);
+          if (!s) {
+            r(q - 2, v - 43, 3, 43, '#1b2943');
+            r(q, v - 43, 1, 43, '#7893a4');
+            r(q, v - 44, 13, 2, dark);
+            r(q + 6, v - 43, 9, 3, paper);
+            for (let l = 0; l < 6; l++) r(q + 5 - l, v - 40 + 6 * l, 12 + l * 2, 6, 'rgba(255,205,118,.06)');
+          }
+        }
+      }
+      function rack(x, y, a) {
+        box(x - 8, y - 8, 1, 17, 17, 33, '#8195a9', '#263753', '#22324d');
+        for (let j = 0; j < 5; j++) {
+          let z = 30 - 6 * j;
+          let l = a ? P(x - 6, y + 9, z) : P(x + 9, y - 6, z),
+            k = a ? P(x + 6, y + 9, z) : P(x + 9, y + 6, z);
+          line(l, k, '#101f36', 4);
+          line(l, k, '#425678', 1);
+          r(l[0], l[1] + 1, 2, 2, j === 2 ? orange : mint);
+          r(l[0] + (a ? 4 : -4), l[1] + 3, 2, 2, a ? lilac : '#6099b7');
+        }
+      }
+      function plant(x, y) {
+        box(x - 4, y - 4, 1, 8, 8, 8, '#71473a', '#c97451', '#8f4f42');
+        box(x - 5, y - 5, 8, 10, 10, 3, '#704337', '#edac72', '#c96e4a');
+        let a = P(x, y, 11);
+        for (let j = -2; j <= 2; j++) {
+          let b = [a[0] + j * 4, a[1] - 16 + Math.abs(j) * 4];
+          line(a, b, '#1f514e', 3);
+          r(b[0] - 2, b[1], 5, 6, j % 2 ? '#49a674' : '#6bb892');
+          r(b[0] - 2, b[1], 3, 3, '#98d099');
+        }
+      }
+      function desk(x, y, k) {
+        let c = people[k].c;
+        plane(x - 1, y, 1, 36, 21, '#445669');
+        for (let t of [1, 28]) box(x + t, y + 1, 1, 4, 14, 10, '#9da2b1', '#384359', '#29364f');
+        box(x, y, 11, 34, 17, 3, '#ddbc99', '#b7765c', '#89565a');
+        box(x + 6, y + 5, 14, 9, 4, 2, '#556677', '#38405a', '#3d475a');
+        box(x + 8, y + 5, 15, 3, 3, 5, '#9aa8ba', '#36475c', '#253750');
+        box(x + 2, y + 4, 18, 17, 3, 12, '#7c92a5', '#192842', '#243250');
+        for (let h = 0; h < 3; h++)
+          line(
+            P(x + 4, y + 7, 27 - 3 * h),
+            P(x + 12 + (h % 2) * 4, y + 7, 27 - 3 * h),
+            h === 0 ? c : '#43728c',
+            1,
+          );
+        box(x + 8, y + 11, 14, 12, 4, 1, '#506079', '#41526c', '#2c3c58');
+        box(x + 26, y + 6, 14, 3, 3, 5, '#ffefb0', c, '#a2756b');
+        box(x + 23, y + 10, 14, 7, 4, 1, '#f7e0b0', '#c68a69', '#aa6654');
+      }
+      g = layer.getContext('2d');
+      skyline();
+      g = ctx;
+
+      function bus(v, open) {
+        const X = 241;
+        plane(X - 3, v - 4, -11, 31, 69, '#0b1624');
+        box(X, v, -6, 25, 58, 19, '#f3c476', '#eea04e', '#c56237');
+        box(X, v, 10, 25, 58, 4, '#ffdb88', '#d79245', '#e48c4a');
+        box(X + 5, v + 17, 14, 14, 21, 2, '#ffe7b0', '#c99663', '#dfa56c');
+        for (let h = 0; h < 4; h++)
+          line(P(X + 7, v + 22 + h * 3, 16), P(X + 15, v + 22 + h * 3, 16), '#97776b');
+        for (let d = 3; d < 54; d += 11) {
+          const a = P(X + 25, v + d, 9),
+            b = P(X + 25, v + d + 9, 9);
+          line(a, b, '#213450', 8);
+          line(a, b, '#8da4b2');
+          line([a[0], a[1] + 6], [b[0], b[1] + 6], '#ffdf8d');
+        }
+        line(P(X + 1, v + 58, 9), P(X + 22, v + 58, 9), '#22314c', 9);
+        line(P(X + 3, v + 58, 8), P(X + 19, v + 58, 8), '#58819b', 2);
+        for (let a of [3, 19]) {
+          let [x, y] = P(X + a, v + 58, -3);
+          r(x, y, 4, 3, paper);
+        }
+        for (let d of [10, 46]) {
+          let [x, y] = P(X + 25, v + d, -6);
+          r(x - 4, y - 3, 8, 7, dark);
+          r(x - 2, y - 5, 4, 11, dark);
+          r(x - 2, y - 2, 4, 4, '#81879a');
+        }
+        if (open) {
+          box(X - 9, v + 35, -7, 10, 10, 2, gold, '#ba7248', '#bd7845');
+          line(P(X, v + 35, 11), P(X, v + 45, 11), paper, 14);
+        }
+      }
+
+      const source = Object.freeze([0, 7, 12, null]);
+      const old = source.filter(Boolean),
+        fixed = source.filter((id) => id !== null);
+      const positive = source.filter((id) => id > 0);
+      const list = (rows) => rows.map((id) => (id === null ? 'trống' : String(id))).join(' · ');
+      const valid = fixed.length === 3 && [0, 7, 12].every((id) => fixed.filter((v) => v === id).length === 1);
+      const jobs = [
+        {
+          role: 'Đối chiếu dữ liệu',
+          title: 'Một trạm biến mất',
+          intro:
+            'Xe buýt vừa chạy ngang em nhỏ áo vàng mà không dừng. Trên bản đồ của tài xế, trạm số 0 biến mất. Hãy giao Dò tìm nơi thất lạc bản ghi.',
+          quote: 'Tôi là KEZ. Các máy đều báo xanh, nhưng em nhỏ kia vẫn đang đợi dưới mưa.',
+          send: 'Giao Dò tìm dấu vết',
+          steps: [
+            'Dò nhận yêu cầu, đến kho dữ liệu bên trái.',
+            'Đang quét sổ gốc và đối chiếu đầu ra của đường ống.',
+            'Gửi KEZ ba bản ghi đối chiếu. Mã 0 có trong sổ gốc.',
+          ],
+          evidence: [
+            ['Sổ gốc', list(source)],
+            ['Sau bộ lọc', list(old)],
+            ['Bản đồ xe', list(old)],
+          ],
+          prompt: 'Mã 0 mất ở đâu?',
+          choices: ['Ngay tại sổ gốc', 'Khi đi qua bộ lọc', 'Khi xe tải bản đồ'],
+          good: 1,
+          feedback: [
+            'Sổ gốc vẫn có số 0. Ghi thêm sẽ tạo hai trạm trùng mã. Hãy xem bước kế tiếp.',
+            '',
+            'Xe đã nhận đủ 7 và 12. Tải lại vẫn thiếu 0 vì trước đó bộ lọc chỉ gửi hai mã.',
+          ],
+          report: 'Hãy tìm bước đầu tiên làm mất số 0. Ô “trống” là một bản ghi khác, chưa có mã.',
+        },
+        {
+          role: 'Kỹ thuật đường ống',
+          title: 'Số 0 có phải là trống?',
+          intro:
+            'Dò đã khoanh vùng lỗi ở bộ lọc. Giao Vá mở van kiểm tra và thử các quy tắc trên bản sao, không sửa sổ gốc.',
+          quote: 'Đúng rồi, dữ liệu mất ở bộ lọc. Tôi sẽ không điền bừa vào ô chưa có mã.',
+          send: 'Giao Vá kiểm tra van lọc',
+          steps: [
+            'Vá mang bộ dụng cụ tới van giữa phòng.',
+            'Thử đưa số 0 và ô trống qua van. Cả hai cùng bị chặn.',
+            'Vá trả kết quả thử van. Chờ KEZ chọn quy tắc mới.',
+          ],
+          evidence: [
+            ['Mã 0', 'Bị chặn'],
+            ['Mã 7 và 12', 'Đi qua'],
+            ['Ô trống', 'Bị chặn'],
+          ],
+          prompt: 'Chọn cách sửa van lọc',
+          choices: ['Tắt hẳn bộ lọc', 'Chỉ giữ các mã lớn hơn 0', 'Chỉ tách dòng thiếu mã'],
+          good: 2,
+          feedback: [
+            `Bản thử: ${list(source)}. Dòng trống cũng lọt qua, xe không thể xác định trạm đó.`,
+            `Bản thử: ${list(positive)}. Số 0 không lớn hơn 0 nên trạm vẫn mất.`,
+            '',
+          ],
+          report:
+            'Mã 0 thuộc một trạm có thật. Ô trống thì chưa rõ thuộc trạm nào. Quy tắc nào giữ đúng các trạm?',
+        },
+        {
+          role: 'Kiểm thử lộ trình',
+          title: 'Còn một bước trước khi gửi',
+          intro: `Vá đã sửa van trên bản thử. Mã ${list(fixed)} đi qua, dòng thiếu mã được giữ riêng. Giao Gác kiểm tra trước khi cập nhật xe.`,
+          quote: 'Van đã mở cho trạm số 0. Tôi cần chắc rằng không trạm nào bị lặp hay bỏ sót.',
+          send: 'Giao Gác kiểm thử',
+          steps: [
+            'Gác đến máy kiểm thử, nhận bản thử từ Vá.',
+            'So từng mã trạm với sổ gốc, kiểm tra trùng và thiếu.',
+            'Đã kiểm tra xong. Gửi báo cáo cho KEZ duyệt.',
+          ],
+          evidence: [
+            ['Bản thử', list(fixed)],
+            ['Trùng / thiếu', valid ? '0 / 0' : 'Có lỗi'],
+            ['Xe đang dùng', list(old)],
+          ],
+          prompt: 'Gửi gì cho tài xế?',
+          choices: [
+            'Cập nhật bản đồ và gửi lộ trình mới',
+            'Chỉ cập nhật bản đồ ở trung tâm',
+            'Gửi lại lộ trình cũ cho xe',
+          ],
+          good: 0,
+          feedback: [
+            '',
+            'Trung tâm đã thấy trạm, nhưng xe vẫn dùng lộ trình 7 · 12. Cần đồng bộ cho cả xe.',
+            'Lộ trình cũ không có mã 0. Xe sẽ lại chạy ngang em nhỏ.',
+          ],
+          report: 'Bản thử có đủ ba trạm, mỗi trạm đúng một lần. Xe vẫn đang dùng lộ trình cũ.',
+        },
+      ];
+      const panel = $('panel'),
+        unit = 1750;
+      let index = 0,
+        mode = 'ready',
+        elapsed = 0,
+        paused = false,
+        last = 0,
+        step = -1,
+        attempt = null,
+        zoom = 1,
+        clock = 0;
+      const button = (id, text, cls = '') => `<button id="${id}" class="${cls}">${text}</button>`;
+      function announce(i, msg) {
+        $('speaker').textContent = i === 3 ? 'KEZ · AI Data Engineer' : people[i].name + ' · ' + jobs[i].role;
+        $('speaker').style.color = people[i].c;
+        $('activity').textContent = msg;
+        portrait($('portrait'), i);
+      }
+      function focusOn(id) {
+        $(id).focus({ preventScroll: true });
+        let rect = $(id).getBoundingClientRect();
+        if (rect.bottom > innerHeight || rect.top < 0) $(id).scrollIntoView({ block: 'nearest' });
+      }
+      function status() {
+        let won = mode === 'won';
+        document.documentElement.style.setProperty('--ink', won ? mint : people[index].c);
+        $('count').textContent = won ? '3 / 3' : `${index + 1} / 3`;
+        $('tabs').innerHTML = jobs
+          .map(
+            (j, i) =>
+              `<span class="${i < index || won ? 'past' : i === index ? 'current' : ''}">${i < index || won ? '<svg viewBox="0 0 24 24" aria-label="Đã xong"><path d="M4 12l5 5 11-11"/></svg>' : ''}${people[i].name}</span>`,
+          )
+          .join('');
+        $('mission').textContent = won ? 'Đã khôi phục trạm 0' : 'Khôi phục trạm xe buýt';
+        $('clock').textContent = won ? '05:42' : ['05:12', '05:21', '05:34'][index];
+        $('shift').textContent = won ? 'Bình minh' : 'Ca đêm';
+        $('tag').textContent = {
+          ready: 'Chờ lệnh của KEZ',
+          running: people[index].name + ' đang làm việc',
+          choose: '1 việc chờ duyệt',
+          ending: 'Đang đón khách',
+          won: 'Đã đón khách',
+        }[mode];
+      }
+      function ready(first = false) {
+        mode = 'ready';
+        elapsed = 0;
+        step = -1;
+        attempt = null;
+        paused = false;
+        let j = jobs[index];
+        status();
+        panel.className = 'content';
+        panel.innerHTML = `<div class="worker"><canvas id="face" width="32" height="32" aria-hidden="true"></canvas><div><b>${people[index].name}</b><small>${j.role}</small></div></div><h2>${j.title}</h2><p>${j.intro}</p>${button('send', j.send, 'primary')}`;
+        portrait($('face'), index);
+        $('send').onclick = () => start(false);
+        announce(3, j.quote);
+        if (!first) focusOn('send');
+        draw();
+      }
+      function stage() {
+        let k = Math.min(2, Math.floor(elapsed / unit));
+        if (k === step) return;
+        step = k;
+        let ending = mode === 'ending';
+        let lines = ending
+          ? [
+              'Tôi đã gửi bản đồ mới. Xe đang quay lại trạm số 0.',
+              'Xe dừng hẳn, cửa mở. Em nhỏ áo vàng bước lên xe.',
+              'Đã đón khách. Xe tiếp tục hành trình.',
+            ]
+          : jobs[index].steps;
+        $('phase').textContent = ending
+          ? ['Đã gửi lộ trình', 'Mở cửa đón khách', 'Bình minh'][k]
+          : ['Nhận lệnh', 'Thao tác tại máy', 'Bàn giao kết quả'][k];
+        $('caption').textContent = lines[k];
+        announce(ending ? 3 : index, lines[k]);
+        panel.querySelectorAll('.measure i').forEach((e, i) => e.classList.toggle('on', i <= k));
+      }
+      function start(ending) {
+        mode = ending ? 'ending' : 'running';
+        step = -1;
+        elapsed = 0;
+        last = performance.now();
+        paused = false;
+        status();
+        if (ending) setZoom(1);
+        if (tiny.matches) {
+          finish();
+          return;
+        }
+        panel.className = 'content';
+        panel.innerHTML = `<h2 id="phase"></h2><div class="measure" aria-hidden="true"><i></i><i></i><i></i></div><p id="caption"></p><div class="controls">${button('pause', 'Tạm dừng')}${button('step', 'Từng bước')}${button('skip', ending ? 'Xem đoạn kết' : 'Xem kết quả ngay', 'primary')}</div>`;
+        function pause(b) {
+          paused = b;
+          $('pause').textContent = b ? 'Tiếp tục' : 'Tạm dừng';
+          $('tag').textContent = b
+            ? 'Tạm dừng'
+            : ending
+              ? 'Đang đón khách'
+              : people[index].name + ' đang làm việc';
+        }
+        $('pause').onclick = () => pause(!paused);
+        $('step').onclick = () => {
+          pause(true);
+          elapsed = (step + 1.55) * unit;
+          if (elapsed >= 3 * unit) finish();
+          else {
+            stage();
+            draw();
+          }
+        };
+        $('skip').onclick = finish;
+        stage();
+        draw();
+        focusOn('pause');
+      }
+      function finish() {
+        let end = mode === 'ending';
+        mode = end ? 'won' : 'choose';
+        elapsed = unit * 3;
+        paused = false;
+        step = -1;
+        status();
+        panel.className = end ? 'content' : 'content play';
+        if (end) {
+          panel.innerHTML = `<h2>Xe đã đón em rồi!</h2><p>Lộ trình trên xe đã có đủ trạm 0, 7 và 12. Qua cửa kính, một bàn tay nhỏ vẫy chào.</p><p class="quote">“Tôi muốn sống trong một thành phố nơi cả người đứng ở trạm số 0 cũng được tính đến.”</p>${button('again', 'Chơi lại', 'primary')}`;
+          announce(3, 'Em nhỏ đã lên xe. Ca trực của tôi kết thúc khi mặt trời vừa lên.');
+          $('again').onclick = () => {
+            index = 0;
+            clock = 0;
+            setZoom(1);
+            ready();
+          };
+          focusOn('again');
+        } else {
+          const j = jobs[index];
+          panel.innerHTML = `<h2>${j.prompt}</h2><div id="evidence">${j.evidence.map(([key, val]) => `<div class="record"><span>${key}</span><b>${val}</b></div>`).join('')}</div><div id="actions">${j.choices.map((text, i) => button('a' + i, `<span>${'ABC'[i]}</span>${text}`, 'answer')).join('')}</div><p id="feedback" role="status"></p>`;
+          announce(index, j.report);
+          j.choices.forEach((_, i) => ($('a' + i).onclick = () => choose(i)));
+          focusOn('a0');
+        }
+        draw();
+      }
+      function choose(i) {
+        if (mode !== 'choose') return;
+        let j = jobs[index];
+        if (i !== j.good) {
+          attempt = i;
+          $('a' + i).dataset.bad = '1';
+          $('feedback').textContent = j.feedback[i];
+          announce(index, j.feedback[i]);
+          $('tag').textContent = 'Thử lại · chưa áp dụng';
+          draw();
+          if ($('feedback').getBoundingClientRect().bottom > innerHeight)
+            $('feedback').scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        attempt = null;
+        if (index < 2) {
+          index++;
+          ready();
+        } else if (valid) start(true);
+      }
+      function setZoom(value) {
+        zoom = Math.max(0.8, Math.min(1.6, Math.round(value * 10) / 10));
+        canvas.style.transform = `scale(${zoom})`;
+        $('zoomIn').disabled = zoom >= 1.6;
+        $('zoomOut').disabled = zoom <= 0.8;
+      }
+      $('zoomIn').onclick = () => setZoom(zoom + 0.2);
+      $('zoomOut').onclick = () => setZoom(zoom - 0.2);
+      $('reset').onclick = () => setZoom(1);
+
+      const lerp = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
+      function marker(x, y, c, name, active) {
+        g.font = 'bold 9px sans-serif';
+        let w = Math.ceil(g.measureText(name).width / 2) + 8;
+        g.fillStyle = '#0b1121ef';
+        g.beginPath();
+        g.roundRect(x - w, y - 11, w * 2, 14, 4);
+        g.fill();
+        r(x - w + 4, y - 5, 3, 3, c);
+        r(x - 2, y + 3, 4, 2, dark);
+        g.fillStyle = active ? paper : '#cedbea';
+        g.textAlign = 'center';
+        g.fillText(name, x + 2, y - 1);
+      }
+      function ring(x, y, c, t) {
+        g.save();
+        g.strokeStyle = c;
+        g.shadowBlur = 6;
+        g.shadowColor = c;
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.ellipse(x, y, 14 + Math.sin(t * 4), 6, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+      }
+      function link(a, b, p, c, transfer) {
+        let start = [a[0], a[1] - 11],
+          end = [b[0], b[1] - 11];
+        let n = Math.ceil(Math.hypot(end[0] - start[0], end[1] - start[1]) / 6);
+        for (let i = 0; i < n; i++) {
+          let f = ((i + p * 2) % n) / n,
+            [u, v] = lerp(start, end, f);
+          r(u, v - Math.sin(Math.PI * f) * 16, 2, 2, c);
+        }
+        if (transfer) packet(start, end, p, c);
+      }
+      function packet(a, b, p, c) {
+        let [x, y] = lerp(a, b, p);
+        y -= Math.sin(Math.PI * p) * 16;
+        r(x - 6, y - 5, 13, 10, dark);
+        r(x - 5, y - 4, 11, 8, c);
+        r(x - 3, y - 2, 7, 1, dark);
+        r(x - 3, y, 4, 1, dark);
+      }
+
+      function draw() {
+        let who = index,
+          running = mode === 'running',
+          ending = mode === 'ending',
+          won = mode === 'won',
+          s = running ? step : -1,
+          p = (elapsed / unit) % 1,
+          t = clock / 1000;
+        let agent = people[who],
+          color = agent.c,
+          beat = Math.floor(t * 6) % 2;
+        g.drawImage(layer, 0, 0);
+        if (won || ending) {
+          g.fillStyle = won ? 'rgba(255,194,116,.21)' : `rgba(255,194,116,${(elapsed / unit) * 0.07})`;
+          g.fillRect(0, 0, 460, 296);
+        } else {
+          for (let i = 0; i < 156; i++) {
+            let x = (i * 71 + Math.floor(i / 3) * 11) % 460,
+              y = (i * 41 + Math.floor(t * 47)) % 291;
+            if (y < Math.abs(x - 218) / 2 + 7 || x < 47 || x > 419 || y > 266 - Math.abs(x - 246) / 2)
+              line([x, y], [x - 1, y + 3], '#6983a0');
+          }
+        }
+        let done = who === 2 || (who === 1 && attempt === 0);
+        let pipe = [
+          [24, 81],
+          [54, 81],
+          [80, 94],
+          [122, 94],
+          [122, 31],
+          [156, 31],
+        ];
+        for (let k = 0; k < 5; k++) {
+          let A = P(...pipe[k], 3),
+            B = P(...pipe[k + 1], 3);
+          if (!done && k >= 2) continue;
+          line(A, B, done ? '#359e8e' : '#228696', 2);
+          for (let i = 0; i < 3; i++) {
+            let [x, y] = lerp(A, B, (t * 0.8 + i / 3) % 1);
+            r(x, y, 3, 2, mint);
+          }
+        }
+        let [vx, vy] = P(83, 95, 17);
+        if (done) r(vx - 1, vy - 4, 3, 9, paper);
+        else r(vx - 5, vy, 11, 2, '#ffdfa3');
+        let poses = people.map((o, k) => {
+          if (k === 3) return P(146, 123, 1);
+          if (!running || k !== who) return P(...o.from, 1);
+          let m = s === 0 ? Math.max(0, Math.min(1, (p - 0.2) / 0.8)) : s === 1 ? 1 : Math.min(1, (1 - p) * 2);
+          let transit = k === 0 ? [62, 75] : k === 1 ? [95, 64] : [137, 73];
+          return P(...(m < 0.5 ? lerp(o.from, transit, m * 2) : lerp(transit, o.to, m * 2 - 1)), 1);
+        });
+
+        let [x, y] = poses[who];
+        if (!won && !ending) {
+          if (!running) ring(...poses[3], gold, t);
+          ring(x, y, color, t);
+          if (s <= 0)
+            link(poses[3], poses[who], s === 0 ? Math.min(1, p * 3) : t % 1, color, s === 0 && p < 0.33);
+          if (s === 2) link(poses[who], poses[3], Math.min(1, p * 1.2), color, true);
+          if (!running && index > 0) link(poses[who - 1], poses[who], t % 1, '#cdc0fb', false);
+          if (s === 1)
+            link(
+              poses[who],
+              [
+                [151, 116],
+                [vx, vy + 10],
+                [349, 140],
+              ][who],
+              p,
+              color,
+              false,
+            );
+        }
+        for (let [q, v] of poses) r(q - 9, v, 18, 3, '#26355190');
+        poses.forEach(([q, v], k) =>
+          sprite(
+            k,
+            q,
+            v,
+            running && k === who && s !== 1 && beat,
+            k === who && s === 1 && beat,
+            Math.floor(t * 4 + k) % 19 === 0,
+          ),
+        );
+        if (s === 1) {
+          if (who === 0) {
+            let z = 9 + Math.round(p * 18);
+            line(P(18, 40, z), P(18, 93, z), mint, 2);
+            r(138, 103, 22, 1, paper);
+          } else if (who === 1) {
+            let a = ((Math.floor(p * 8) % 4) * Math.PI) / 4;
+            line(
+              [vx - 7 * Math.cos(a), vy - 6 * Math.sin(a)],
+              [vx + 7 * Math.cos(a), vy + 6 * Math.sin(a)],
+              paper,
+              2,
+            );
+            for (let j = 0; j < 4; j++)
+              r(
+                vx - 9 + ((j * 7) % 21),
+                vy - 8 - ((j * 4 + Math.floor(p * 20)) % 11),
+                2,
+                2,
+                j % 2 ? gold : orange,
+              );
+          } else {
+            for (let j = 0; j < 3; j++) {
+              let u = 336 + j * 13;
+              r(u, 125, 11, 12, dark);
+              if (p > (j + 0.2) / 4) {
+                line([u + 2, 131], [u + 4, 133], mint, 2);
+                line([u + 4, 133], [u + 8, 128], mint, 2);
+              }
+            }
+          }
+        }
+
+        poses.forEach(([q, v], k) => {
+          let active = k === who && !won && !ending;
+          let text = people[k].name;
+          if (active && running) text += ' · ' + ['nhận việc', 'đang làm', 'báo cáo'][s];
+          if (k === 1 && who === 0 && running && s === 1) return;
+          if (k === 1 && who === 2 && running) return;
+          marker(
+            q + (k === 0 ? -12 : k === 1 ? -6 : k === 2 ? 8 : 0),
+            v - (k === 3 ? 38 : 35) - (active && running ? 4 : 0),
+            people[k].c,
+            text,
+            active || k === 3,
+          );
+        });
+        if (attempt !== null) {
+          let label = [
+            ['Trùng 0', '', 'Thiếu 0'],
+            ['Lọt ô trống', 'Thiếu 0', ''],
+            ['', 'Xe chưa nhận', 'Bản cũ'],
+          ][index][attempt];
+          let point = [
+            [132, 78],
+            [vx, vy - 12],
+            [354, 113],
+          ][index];
+          marker(...point, '#ff907d', label, true);
+        }
+        if (won || ending) {
+          let amount = won ? 3 : elapsed / unit;
+          let busY = amount < 1 ? -74 + amount * 106 : amount < 2 ? 32 : 32 + Math.min(1, amount - 2) * 56;
+          if (amount < 1.77) kid(Math.max(0, (amount - 1.18) / 0.59));
+          bus(busY, amount >= 1 && amount < 2);
+          if (amount > 1.76) {
+            let [u, v] = P(266, busY + 41, 7);
+            r(u - 3, v - 2, 6, 5, gold);
+            r(u, v, 2, 2, dark);
+          }
+          if (amount > 1.1) marker(373, 193, gold, amount >= 1.77 ? 'Đã đón khách' : 'Mở cửa', true);
+        } else {
+          kid(0);
+          let v = mode === 'ready' && index === 0 ? 72 + Math.min(80, t * 19) : 150;
+          bus(v, false);
+        }
+      }
+      function frame(now) {
+        let delta = Math.min(100, now - last);
+        if (delta > 42) {
+          last = now;
+          if (!paused && !tiny.matches && !document.hidden) {
+            clock += delta;
+            if (mode === 'running' || mode === 'ending') {
+              elapsed += delta;
+              if (elapsed >= unit * 3) finish();
+              else stage();
+            }
+            draw();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      tiny.onchange = () => {
+        if (tiny.matches && (mode === 'running' || mode === 'ending')) finish();
+        else draw();
+      };
+      ready(true);
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
