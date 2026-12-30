@@ -35,19 +35,6 @@
           'Segoe UI',
           sans-serif;
       }
-      body:has(dialog[open]) {
-        overflow: hidden;
-      }
-      main {
-        width: min(100%, 1450px);
-        min-height: 100svh;
-        margin: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        padding: 12px 16px;
-      }
       h1,
       h2,
       h3,
@@ -90,12 +77,51 @@
       [hidden] {
         display: none !important;
       }
-      .row,
+
+      html,
+      body,
+      main,
+      .stage,
+      .world {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+      body,
+      main,
+      .stage {
+        height: 100dvh;
+      }
+      .stage {
+        position: relative;
+        isolation: isolate;
+        background: #15223e;
+        user-select: none;
+      }
+      .world {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+      }
+      .world.panning,
+      .world.panning .target {
+        cursor: grabbing;
+      }
+      .world.panning .target span {
+        visibility: hidden;
+      }
+      #room {
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      #office {
+        width: 100%;
+        height: auto;
+      }
       .hud,
-      .ribbon,
-      .dialogue,
-      .line,
-      .credits,
       .top,
       .staff,
       .status,
@@ -106,75 +132,102 @@
         align-items: center;
       }
       .hud,
-      .ribbon,
-      .credits,
-      .top,
-      .line {
+      .top {
         justify-content: space-between;
       }
-      .stage {
-        position: relative;
-        width: min(100%, calc((100svh - 182px) * 1.554), 1250px);
-        min-width: min(100%, 690px);
-        isolation: isolate;
-        overflow: hidden;
-        background: #192844;
-        border-radius: 11px 11px 0 0;
-        box-shadow: 0 18px 64px #05091790;
-      }
-      .world {
-        position: relative;
-        aspect-ratio: 460 / 296;
-        transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-        transform-origin: 69% 43%;
-      }
-      body:has(#pcWindow[open]) .world {
-        transform: scale(1.18);
-      }
-      #room,
-      #office {
-        width: 100%;
-        height: auto;
-        touch-action: manipulation;
-      }
-      #room {
-        cursor: crosshair;
-      }
       .hud {
-        inset: 0 0 auto;
         position: absolute;
+        inset: 0 0 auto;
         pointer-events: none;
-        padding: clamp(12px, 2.2vw, 26px);
         align-items: flex-start;
-        background: linear-gradient(#10152bc9, transparent);
-        gap: 12px;
+        padding: max(env(safe-area-inset-top), clamp(14px, 2.2vw, 32px)) clamp(14px, 2.4vw, 36px) 32px;
+        background: linear-gradient(#0a112175, transparent);
       }
-      .hud h1 canvas {
-        width: clamp(142px, 17vw, 219px);
+      #logo {
+        width: clamp(126px, 14vw, 212px);
+        filter: drop-shadow(0 3px 1px #11183280);
       }
-      .edition {
-        color: #f0ddbe;
-        letter-spacing: 0.018em;
-        font-size: 14px;
-        margin-top: 6px;
-        text-shadow: 0 1px 3px #000;
+      .clock {
+        display: flex;
+        gap: 14px;
+        align-items: center;
       }
       .time {
-        text-align: right;
-        font: 700 clamp(19px, 2.1vw, 30px)/1.1 var(--mono);
+        font: 700 clamp(17px, 1.65vw, 26px)/1.15 var(--mono);
         color: var(--ivory);
-        text-shadow: 0 2px #182137;
+        text-shadow: 0 2px 2px #0b142a;
       }
-      .weather {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 7px;
-        margin-top: 7px;
-        color: #e1edff;
+      #compass,
+      #replay {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #121d32d9;
+        color: #deedff;
+        pointer-events: auto;
+        outline-offset: 2px;
+        box-shadow: 0 3px 12px #0003;
+      }
+      #compass:hover,
+      #replay:hover {
+        background: #324762;
+        color: #fff;
+      }
+      #compass svg {
+        width: 40px;
+        height: 40px;
+        display: block;
+      }
+      #needle {
+        transform-origin: 20px 20px;
+      }
+      #replay {
+        position: absolute;
+        right: max(14px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
+        z-index: 5;
+      }
+      #hint {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: max(18px, env(safe-area-inset-bottom));
+        background: #0c1429d9;
+        border-radius: 18px;
+        padding: 7px 15px;
         font-size: 13px;
+        color: #e0eaff;
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.32s;
       }
-      .weather svg,
+      #hint.dim {
+        opacity: 0;
+      }
+      #bubble {
+        position: absolute;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        left: max(16px, env(safe-area-inset-left));
+        max-width: min(390px, calc(100% - 88px));
+        padding: 11px 15px 12px;
+        color: #f9faff;
+        font-size: clamp(14px, 1.14vw, 17px);
+        line-height: 1.42;
+        background: #10192bf5;
+        box-shadow: 0 6px 20px #080e1e50;
+        border-radius: 10px;
+        pointer-events: none;
+        z-index: 4;
+        animation: enter 0.2s ease-out;
+      }
+      #bubble b {
+        display: block;
+        font-size: 13px;
+        color: var(--gold);
+        margin-bottom: 3px;
+      }
       .ico {
         width: 20px;
         height: 20px;
@@ -188,14 +241,17 @@
       .staffPin {
         position: absolute;
         transform: translate(-50%, -50%);
-        border-radius: 30%;
         display: grid;
         place-items: center;
-        outline-offset: -1px;
-        width: max(8.2%, 32px);
-        height: max(12%, 32px);
-        color: var(--ivory);
+        border-radius: 50%;
         -webkit-tap-highlight-color: transparent;
+        outline-offset: 0;
+        color: var(--ivory);
+      }
+      .target {
+        touch-action: none;
+        width: var(--hit, 36px);
+        height: var(--hit, 36px);
       }
       .target:focus-visible,
       .staffPin:focus-visible {
@@ -203,169 +259,111 @@
       }
       .target span {
         position: absolute;
-        bottom: 92%;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(calc(-50% + var(--label-shift, 0px)));
         display: none;
         pointer-events: none;
-        padding: 5px 10px;
+        padding: 5px 9px;
         white-space: nowrap;
-        border-radius: 5px;
-        background: #101725f5;
-        font-weight: 650;
-        font-size: clamp(12px, 1.16vw, 15px);
-        line-height: 1.22;
-        box-shadow: 0 4px 12px #10142655;
+        background: #101725f0;
+        font-weight: 600;
+        border-radius: 6px;
+        font-size: clamp(12px, 1.12vw, 15px);
+        line-height: 1.18;
+        box-shadow: 0 2px 10px #0a132e4a;
       }
       .target span:after {
         content: '';
         position: absolute;
         top: 100%;
-        left: calc(50% - 5px);
-        border: 5px solid transparent;
-        border-top-color: inherit;
+        left: calc(50% - 4px - var(--label-shift, 0px));
+        border: 4px solid transparent;
+        border-top-color: #101725;
       }
       .target.goal {
         z-index: 2;
       }
       .target.goal span {
+        pointer-events: auto;
         display: block;
-        color: #201d32;
+        color: #242134;
         background: var(--gold);
-        border-color: var(--gold);
-        animation: prompt 2.4s steps(6) infinite;
-      }
-      .target:focus-visible span,
-      .target:hover span {
-        display: block;
-        border-color: #101725;
-        z-index: 5;
-      }
-      .target:hover,
-      .target:focus-visible {
-        z-index: 4;
-      }
-      .target.goal:hover span {
-        border-color: var(--gold);
+        animation: prompt 2s ease-in-out infinite;
       }
       .target.goal span:after {
         border-top-color: var(--gold);
       }
-      #lamp,
-      #window,
-      #curtain {
-        width: max(6%, 30px);
+      .target.goal.below span { bottom:auto; top:100%; }
+      .target.goal.below span:after { top:auto; bottom:100%; border-top-color:transparent; border-bottom-color:var(--gold); }
+      .target:focus-visible span {
+        display: block;
       }
-      #phone {
-        width: max(7%, 32px);
-        height: max(10%, 32px);
+      .target:focus-visible {
+        z-index: 3;
       }
-      .stage:has(.target:not(.goal):hover) .goal span {
-        visibility: hidden;
-      }
-      .ribbon {
-        pointer-events: none;
-        position: absolute;
-        inset: auto 0 0;
-        background: linear-gradient(transparent, #101828dc);
-        padding: 24px 20px 12px;
-        color: #e9ebff;
-        font-size: 13px;
-        font-weight: 550;
-        gap: 10px;
-      }
-      .ribbon b {
-        color: var(--mint);
-        font-weight: 650;
-      }
-      .ribbon .aside {
-        display: flex;
-        gap: 7px;
-        align-items: center;
-      }
-      .pip {
-        background: var(--mint);
-        display: inline-block;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-      }
-      .dialogue {
-        padding: 16px 22px;
-        gap: 16px;
-        background: #1e2b42;
-        border-top: 2px solid #516382;
-        min-height: 108px;
-        align-items: center;
-      }
-      .avatar {
-        background: #344562;
-        flex: none;
-        border-radius: 9px;
-        border: 1px solid #667593;
-        width: 60px;
-        height: 60px;
-      }
-      .words {
-        min-width: 0;
-        flex: 1;
-      }
-      .line {
-        gap: 12px;
-        align-items: baseline;
-      }
-      .line strong {
-        font-size: 15px;
-        color: var(--gold);
-      }
-      .line small {
-        color: var(--soft);
-        font-size: 13px;
-      }
-      #speech {
-        font-size: clamp(15px, 1.3vw, 18px);
-        line-height: 1.45;
-        margin-top: 4px;
-        text-wrap: pretty;
-      }
-      #next {
-        color: var(--mint);
-        font-size: 14px;
-        margin-top: 5px;
-      }
-      #replay {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        color: var(--soft);
-        min-height: 44px;
-        white-space: nowrap;
-        font-size: 14px;
-        padding: 4px;
-      }
-      #replay:hover {
-        color: var(--gold);
-      }
-      .credits {
-        width: min(100%, calc((100svh - 182px) * 1.554), 1250px);
-        min-width: min(100%, 690px);
-        gap: 8px;
-        font-size: 13px;
-        color: #aebdd6;
-        padding-top: 13px;
-      }
-      .credits span:last-child {
-        text-align: right;
-      }
-      .credits b {
-        color: var(--ivory);
-        font-weight: 600;
-      }
-      .short {
-        display: none;
+      @media (hover: hover) {
+        .target:hover span {
+          display: block;
+        }
+        .target:hover {
+          z-index: 3;
+        }
+        .world:has(.target:not(.goal):hover) .goal span {
+          visibility: hidden;
+        }
       }
       @keyframes prompt {
         50% {
-          transform: translateY(-4px);
+          translate: 0 -3px;
+        }
+      }
+      @media (max-width: 560px), (max-height: 490px) {
+        .hud {
+          padding: max(9px, env(safe-area-inset-top)) 12px 12px;
+        }
+        #logo {
+          width: 116px;
+        }
+        .clock {
+          gap: 8px;
+        }
+        .time {
+          font-size: 16px;
+        }
+        #compass,
+        #replay {
+          width: 40px;
+          height: 40px;
+        }
+        #compass svg {
+          width: 36px;
+          height: 36px;
+        }
+        .target span {
+          font-size: 11px;
+          padding: 4px 7px;
+        }
+        #bubble {
+          font-size: 14px;
+          left: 12px;
+          bottom: max(12px, env(safe-area-inset-bottom));
+          max-width: calc(100% - 72px);
+        }
+        #hint {
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 490px) {
+        #bubble {
+          max-width: clamp(180px, 26vw, 310px);
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+        #hint {
+          left: 12px;
+          transform: none;
+          bottom: 10px;
         }
       }
       @keyframes enter {
@@ -724,23 +722,6 @@
         white-space: nowrap;
       }
       @media (max-width: 840px) {
-        main {
-          padding: 10px 0;
-        }
-        .stage,
-        .credits {
-          width: 100%;
-          min-width: 0;
-        }
-        .stage {
-          border-radius: 0;
-        }
-        .hud {
-          padding: 12px;
-        }
-        .credits {
-          padding: 12px 15px 0;
-        }
         .desktop {
           display: flex;
           flex-direction: column;
@@ -775,24 +756,6 @@
         .top {
           padding: 3px 13px;
         }
-        .dialogue {
-          gap: 11px;
-          padding: 13px 16px;
-        }
-        .avatar {
-          width: 46px;
-          height: 46px;
-        }
-        .credits,
-        .ribbon {
-          font-size: 12px;
-        }
-        .ribbon {
-          padding: 14px 12px 7px;
-        }
-        .line small {
-          font-size: 12px;
-        }
         #pcWindow {
           width: min(96vw, 620px);
         }
@@ -805,82 +768,6 @@
         }
       }
       @media (max-width: 560px) {
-        .wide {
-          display: none;
-        }
-        .short {
-          display: inline;
-        }
-        .world {
-          margin-top: 62px;
-        }
-        .stage {
-          background: #182343;
-        }
-        .hud {
-          padding: 13px 14px 3px;
-          align-items: center;
-          background: #182343;
-        }
-        .hud h1 canvas {
-          width: 145px;
-        }
-        .edition {
-          margin-top: 3px;
-          font-size: 12px;
-        }
-        .weather {
-          margin-top: 2px;
-          font-size: 12px;
-        }
-        .ribbon {
-          position: static;
-          background: #152137;
-          padding: 9px 14px;
-          font-size: 12px;
-          flex-wrap: wrap;
-        }
-        .dialogue {
-          align-items: flex-start;
-          flex-wrap: wrap;
-          min-height: 145px;
-          padding: 16px 14px;
-        }
-        .words {
-          flex-basis: calc(100% - 65px);
-        }
-        .avatar {
-          width: 42px;
-          height: 42px;
-        }
-        .line {
-          flex-wrap: wrap;
-          gap: 0 5px;
-        }
-        .line strong {
-          font-size: 14px;
-        }
-        #speech {
-          font-size: 15px;
-        }
-        .credits {
-          font-size: 12px;
-        }
-        .credits span:last-child {
-          max-width: 50%;
-        }
-        #replay {
-          padding: 0;
-          margin-left: 52px;
-          min-height: 34px;
-        }
-        .target span {
-          font-size: 11px;
-          padding: 3px 6px;
-        }
-        .target {
-          border-radius: 50%;
-        }
         #pcWindow {
           width: 100%;
           max-height: 100dvh;
@@ -936,20 +823,6 @@
         }
       }
       @media (max-height: 540px) and (min-width: 561px) {
-        main {
-          display: block;
-          margin: auto;
-          max-width: 680px;
-        }
-        .stage,
-        .credits {
-          min-width: 0;
-          width: 100%;
-        }
-        .world {
-          width: 80%;
-          margin: auto;
-        }
         .desktop {
           grid-template-columns: 1fr 1fr;
           display: grid;
@@ -965,30 +838,14 @@
         .top {
           position: relative;
         }
-        .dialogue {
-          padding: 8px 12px;
-          min-height: 74px;
-        }
-        .hud {
-          padding: 6px;
-        }
-        .edition {
-          display: none;
-        }
-      }
-      .target.goal span { pointer-events: auto; }
-      .target.goal { z-index: 3; }
-      @media (max-width: 560px) {
-        .target.goal span { left: 28%; }
-        .target.goal span:after { left: 6px; }
       }
       @media (max-width: 560px) and (max-height: 750px) {
-        #pcWindow[data-screen='review'] .officeFrame { max-width: 205px; }
-        #pcWindow[data-screen='review'] .work { gap: 8px; }
-      }
-      @media (max-height: 540px) and (min-width: 561px) {
-        main { display: block; padding-top: 0; }
-        .world { width: min(77%, 77svh); }
+        #pcWindow[data-screen='review'] .officeFrame {
+          max-width: 205px;
+        }
+        #pcWindow[data-screen='review'] .work {
+          gap: 8px;
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         * {
@@ -1008,45 +865,40 @@
             width="460"
             height="296"
             role="img"
-            aria-label="Căn hộ pixel nhìn chéo từ trên cao. Điện thoại ở sofa bên trái. Máy tính ở bàn bên phải. Ngoài phố, em nhỏ mặc áo vàng đứng đợi xe."
+            aria-label="Căn hộ pixel của KEZ. Kéo hoặc vuốt để xoay, chạm sàn để đi. Phím Q và R xoay, Home đặt lại góc, WASD di chuyển, E tương tác."
           ></canvas>
         </div>
         <header class="hud">
-          <div>
-            <h1><canvas id="logo" role="img" aria-label="Trạm Số 0">Trạm Số 0</canvas></h1>
-            <div class="edition">Lần tôi cười nhầm</div>
-          </div>
-          <div>
-            <div class="time" id="time">05:12</div>
-            <div class="weather">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 15a4 4 0 0 1 0-8 6 6 0 0 1 12-1 4.6 4.6 0 0 1 2 9M8 15l-2 4m7-4-2 5m7-5-2 4" /></svg
-              ><span id="weather">Mưa sớm</span>
-            </div>
+          <h1><canvas id="logo" role="img" aria-label="Trạm Số 0">Trạm Số 0</canvas></h1>
+          <div class="clock">
+            <time class="time" id="time">05:12</time>
+            <button
+              id="compass"
+              aria-label="Xoay góc nhìn 90 độ"
+              title="Xoay góc nhìn · Q / R · Home về góc đầu"
+            >
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="17" stroke="#8093b5" fill="none" />
+                <path d="M20 3v4M20 33v4M3 20h4M33 20h4" stroke="#b1c3db" stroke-width="2" />
+                <g id="needle">
+                  <path d="M20 6L25 20H15Z" fill="#ffbe71" />
+                  <path d="M20 34L15 20H25Z" fill="#b8cde5" />
+                  <circle cx="20" cy="20" r="2.4" fill="#13263d" />
+                </g>
+              </svg>
+            </button>
           </div>
         </header>
-        <div class="ribbon">
-          <span class="aside"><i class="pip"></i><b id="state">Có tin nhắn</b></span
-          ><span class="wide">Chạm đồ vật hoặc di chuyển bằng WASD · E để tương tác</span
-          ><span class="short">Chạm sàn để đi</span>
+        <div id="hint">Kéo để xoay · Chạm để đi</div>
+        <div id="bubble" hidden role="status">
+          <b id="who"></b>
+          <p id="speech"></p>
         </div>
-        <div class="dialogue">
-          <canvas id="portrait" width="32" height="32" class="avatar" aria-hidden="true"></canvas>
-          <div class="words" role="status">
-            <div class="line">
-              <strong id="who">KEZ · Kỹ sư AI</strong><small id="number">Ca 01 / 03</small>
-            </div>
-            <p id="speech"></p>
-            <p id="next"></p>
-          </div>
-          <button id="replay" hidden>
-            <svg class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>Chơi lại
-          </button>
-        </div>
+        <button id="replay" title="Chơi lại" aria-label="Chơi lại" hidden>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>
+        </button>
+        <span class="sr" id="event" aria-live="polite"></span>
       </article>
-      <footer class="credits">
-        <span><b>Ca Trực</b> · Căn hộ 07</span><span>Game mô phỏng · Dữ liệu mẫu</span>
-      </footer>
     </main>
     <dialog id="pcWindow" aria-labelledby="osTitle">
       <header class="top">
@@ -1103,9 +955,41 @@
         let n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
         for (let i = 0; i <= n; i++) r(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, t, t, c);
       }
-      const P = (x, y, z = 0) => [Math.round(218 + x - y), Math.round(82 + (x + y) / 2 - z)];
-      // Orthographic projection: +x and +y travel down opposite diagonals, z goes up.
+
+      // The workstation remains in its own fixed projection. Only the apartment orbits.
+      let orbitScene = false;
+      const cam = { yaw: 0, pitch: 0.53, a: 1, b: 1, z: 1, ox: 0, oy: 0 },
+        radians = Math.PI / 180;
+      function project(x, y, z = 0) {
+        const { a, b, pitch, ox, oy } = cam;
+        return [
+          ox + cam.scale * (a * (x - 98) - b * (y - 84)),
+          oy + cam.scale * (pitch * (b * (x - 98) + a * (y - 84)) - z * cam.z),
+        ];
+      }
+      function unproject(u, v) {
+        const { a, b, ox, oy, pitch } = cam;
+        u = (u - ox) / cam.scale;
+        v = (v - oy) / pitch / cam.scale;
+        return [98 + (a * u + b * v) / 2, 84 + (a * v - b * u) / 2];
+      }
+      const P = (x, y, z = 0) =>
+        orbitScene ? project(x, y, z) : [Math.round(218 + x - y), Math.round(82 + (x + y) / 2 - z)];
+      function face(corners, color) {
+        g.beginPath();
+        for (let [x, y] of corners) g.lineTo(Math.round(x), Math.round(y));
+        g.closePath();
+        g.fillStyle = color;
+        g.fill();
+        g.strokeStyle = color;
+        g.lineWidth = 0.72;
+        g.stroke();
+      }
       function plane(x, y, z, w, d, c) {
+        if (orbitScene) {
+          face([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)], c);
+          return;
+        }
         for (let i = 0; i < w + d; i++) {
           let u = Math.max(0, i - d),
             v = Math.min(i, w),
@@ -1114,6 +998,16 @@
         }
       }
       function box(x, y, z, w, d, h, top, left, right) {
+        if (orbitScene) {
+          const u = cam.b > 0 ? x + w : x,
+            v = cam.a > 0 ? y + d : y;
+          const front = [P(x, v, z), P(x + w, v, z), P(x + w, v, z + h), P(x, v, z + h)];
+          const side = [P(u, y, z), P(u, y + d, z), P(u, y + d, z + h), P(u, y, z + h)];
+          if (Math.abs(cam.a) > 0.002) face(front, cam.a * cam.b >= 0 ? left : right);
+          if (Math.abs(cam.b) > 0.002) face(side, cam.a * cam.b >= 0 ? right : left);
+          plane(x, y, z + h, w, d, top);
+          return;
+        }
         let a = P(x + w, y + d, z + h);
         for (let i = 0; i < w; i++) r(a[0] - i - 1, a[1] - Math.floor(i / 2), 1, h, left);
         for (let i = 0; i < d; i++) r(a[0] + i, a[1] - Math.floor(i / 2), 1, h, right);
@@ -1249,7 +1143,7 @@
       const layer = document.createElement('canvas');
       layer.width = 460;
       layer.height = 296;
-      function skyline(home = false) {
+      function skyline() {
         let seed = 181;
         const random = (n) => {
           seed = (seed * 16807) % 2147483647;
@@ -1298,9 +1192,7 @@
         line(P(235, -20, -8), P(235, 192, -8), '#74818d', 2);
         box(-2, 0, -20, 202, 172, 12, '#324868', '#131d32', '#1e2c46');
         box(-1, 0, -8, 200, 170, 7, '#4f6282', '#304361', '#3b4b69');
-        if (home) {
-          wood();
-        } else {
+        {
           for (let x = 0; x < 196; x += 14)
             for (let y = 0; y < 168; y += 14)
               plane(
@@ -1356,9 +1248,7 @@
         box(-4, -6, 62, 203, 7, 2, '#bac2cc', '#758297', '#394561');
         box(-5, 165, 0, 7, 5, 63, '#a4bbca', '#233654', '#4b627d');
         box(193, -5, 0, 6, 6, 63, '#adc7d5', '#39506c', '#233654');
-        if (home) {
-          decor();
-        } else {
+        {
           for (let [u, v, w, d, c] of [
             [17, 101, 58, 47, '#536e7e'],
             [54, 10, 69, 50, '#8c7270'],
@@ -1533,8 +1423,9 @@
         for (let h = 0; h < 4; h++)
           line(P(X + 7, v + 22 + h * 3, 16), P(X + 15, v + 22 + h * 3, 16), '#97776b');
         for (let d = 3; d < 54; d += 11) {
-          const a = P(X + 25, v + d, 9),
-            b = P(X + 25, v + d + 9, 9);
+          const wallX = orbitScene && cam.b < 0 ? X : X + 25;
+          const a = P(wallX, v + d, 9),
+            b = P(wallX, v + d + 9, 9);
           line(a, b, '#213450', 8);
           line(a, b, '#8da4b2');
           line([a[0], a[1] + 6], [b[0], b[1] + 6], '#ffdf8d');
@@ -1546,7 +1437,7 @@
           r(x, y, 4, 3, paper);
         }
         for (let d of [10, 46]) {
-          let [x, y] = P(X + 25, v + d, -6);
+          let [x, y] = P(orbitScene && cam.b < 0 ? X : X + 25, v + d, -6);
           r(x - 4, y - 3, 8, 7, dark);
           r(x - 2, y - 5, 4, 11, dark);
           r(x - 2, y - 2, 4, 4, '#81879a');
@@ -1605,8 +1496,8 @@
       const room = $('room'),
         rc = room.getContext('2d', { alpha: false }),
         flat = document.createElement('canvas');
-      flat.width = 460;
-      flat.height = 296;
+      const world = $('floor'),
+        backdrop = document.createElement('canvas');
       const pc = $('pcWindow'),
         work = $('work'),
         clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(v, hi));
@@ -1684,94 +1575,353 @@
           }
         for (let y = 64; y < 139; y += 4) for (let x of [52, 139]) line(P(x, y), P(x + 4, y), '#ecab76');
       }
-      function decor() {
-        // Pine shelves and alternating book spines on the rear wall.
-        for (let u of [12, 43, 154]) {
-          box(u, 1, 30, 28, 6, 3, '#ffc681', '#a85e48', '#743d40');
-          for (let i = 0; i < 5; i++)
-            box(
-              u + 1 + i * 5,
-              1,
-              33,
-              4,
-              4,
-              7 + ((i + u) % 5),
-              ['#b9e5da', '#fbd398', '#bb8cae'][i % 3],
-              ['#568da0', '#ab634c', '#b97963', '#5c6a87', '#c47c57'][i],
-              dark,
-            );
+
+      // Keep the whole diorama in frame. Fit the apartment and the side of the street containing the stop.
+      let w = 460,
+        h = 296,
+        px = 1,
+        dirty = true,
+        drag = null,
+        spin = null,
+        bubbleTimer = 0;
+      function resizeRoom() {
+        const vw = world.clientWidth,
+          vh = world.clientHeight;
+        if (!vw || !vh) return;
+        const unit = Math.min(vw / 458, vh / 307);
+        w = Math.ceil(vw / unit);
+        h = Math.ceil(vh / unit);
+        for (let el of [room, flat, backdrop]) {
+          el.width = w;
+          el.height = h;
         }
-        box(4, 26, 0, 48, 55, 7, '#824e49', '#57374a', '#6c4446');
-        box(3, 24, 5, 5, 57, 18, '#cc8962', '#673c4a', '#944f4b');
-        box(7, 26, 7, 43, 53, 7, '#fae4bc', '#b88988', '#d0a093');
-        for (let y of [31, 54]) box(9, y, 14, 11, 19, 4, '#ffe9cc', '#d7afb1', '#cd9791');
-        box(24, 25, 13, 29, 55, 5, '#6a85aa', '#465482', '#40557a');
-        box(23, 25, 18, 5, 55, 1, '#a4bfd0', '#6a94a6', '#7597b4');
-        for (let u = 31; u < 51; u += 8) {
-          line(P(u, 26, 18), P(u, 79, 18), '#839ac2');
-          line(P(u, 80, 18), P(u, 80, 12), '#7794b6');
+        px = vw / w;
+        setView(cam.yaw, cam.pitch);
+      }
+      function setView(yaw, pitch) {
+        const theta = (45 + yaw) * radians;
+        cam.yaw = ((yaw % 360) + 360) % 360;
+        cam.pitch = clamp(pitch, 0.4, 0.79);
+        cam.a = Math.cos(theta) * Math.SQRT2;
+        cam.b = Math.sin(theta) * Math.SQRT2;
+        cam.z = Math.sqrt(1 - cam.pitch ** 2) * 1.18;
+        // Slightly bias the frame toward the stop without centering the road.
+        cam.ox = w / 2 - cam.a * 14;
+        cam.oy = h / 2 + 20 - cam.b * 5;
+        const extX = Math.abs(cam.a) * 106 + Math.abs(cam.b) * 93;
+        const extY = (Math.abs(cam.b) * 106 + Math.abs(cam.a) * 93) * cam.pitch;
+        const fit = Math.min(1, (w - 24) / (2 * extX + Math.abs(cam.a) * 32), (h - 22) / (2 * extY + 91));
+        cam.scale = fit;
+        world.dataset.yaw = String((Math.round(cam.yaw * 100) / 100) % 360);
+        world.dataset.pitch = cam.pitch.toFixed(3);
+        $('needle').style.transform = `rotate(${cam.yaw}deg)`;
+        dirty = true;
+        layoutItems();
+      }
+      function drawSky() {
+        g = backdrop.getContext('2d');
+        let seed = 521;
+        const rand = (n) => {
+          seed = (seed * 16807) % 2147483647;
+          return Math.floor((n * seed) / 2147483647);
+        };
+        const horizon = Math.round(h * 0.42);
+        let sky = g.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#101b38');
+        sky.addColorStop(0.34, '#536194');
+        sky.addColorStop(0.43, '#bd8184');
+        sky.addColorStop(0.64, '#182338');
+        sky.addColorStop(1, '#0d162b');
+        g.fillStyle = sky;
+        g.fillRect(0, 0, w, h);
+        for (let i = 0; i < w / 4; i++) r(rand(w), rand(horizon), 1, 1, rand(3) ? '#bbc7fc85' : '#ffce95ab');
+        for (let level = 0; level < 3; level++) {
+          let x = -10;
+          while (x < w) {
+            let bw = 17 + rand(43),
+              top = horizon - 55 + level * 41 + rand(50);
+            let c = ['#354773', '#22375b', '#162742'][level];
+            r(x, top, bw, h - top, c);
+            r(x + 2, top - 4, bw * 0.6, 5, c);
+            if (rand(2)) {
+              r(x + 9, top - 17, 1, 15, c);
+              r(x + 9, top - 18, 1, 2, '#ed8784');
+            }
+            const base = horizon + 109;
+            for (let j = top + 5; j < base; j += 8)
+              for (let i = x + 4; i < x + bw - 4; i += 7) {
+                if (rand(4))
+                  r(
+                    i,
+                    j,
+                    3,
+                    4,
+                    rand(6) ? ['#546790', '#344f72', '#223c5c'][level] : rand(2) ? '#c79a79' : '#799ac4',
+                  );
+              }
+            x += bw + rand(5);
+          }
         }
-        for (let d = 32; d < 80; d += 12) line(P(28, d, 18), P(52, d, 18), '#9ba9c2');
-        box(11, 126, 1, 42, 30, 9, '#406374', '#354761', '#273c56');
-        box(10, 126, 6, 6, 30, 15, '#86b5b5', '#537787', '#497188');
-        for (let y of [128, 141]) box(16, y, 9, 33, 13, 4, '#74a3a2', '#588687', '#466577');
-        for (let y of [124, 153]) box(10, y, 4, 43, 6, 14, '#638e98', '#486176', '#364859');
-        box(20, 132, 13, 11, 12, 8, '#ed915c', '#b56047', '#e17a50');
-        box(57, 128, 0, 24, 23, 12, '#784146', '#744542', '#54374a');
-        box(56, 127, 12, 26, 25, 3, '#f3bc78', '#ae694c', '#95543e');
-        box(71, 130, 15, 6, 8, 1, paper, '#ae7352', '#945840');
-        plant(12, 105);
-        plant(13, 11);
-        plant(146, 15);
-        // Desk with two displays, keyboard, lamp and a small server rack.
-        for (let i of [71, 144]) box(i, 6, 1, 5, 23, 13, '#b88567', '#683d41', '#4c3345');
-        box(69, 4, 14, 82, 26, 4, '#e9a969', '#9e5e49', '#78434a');
-        box(70, 25, 17, 80, 3, 1, '#ffca88', '#cb8351', '#9e6543');
-        for (let x of [90, 116]) {
-          box(x + 7, 9, 18, 7, 6, 6, '#677a9a', '#41445e', '#192637');
-          box(x, 9, 22, 24, 4, 17, '#8694a3', '#10182e', '#242843');
-          for (let j = 0; j < 4; j++)
-            line(
-              P(x + 2, 13, 36 - j * 3),
-              P(x + 11 + ((j * 5) % 10), 13, 36 - j * 3),
-              [mint, '#5c7da2', '#d9a7bd', '#639acd'][j],
-            );
-        }
-        box(104, 20, 18, 21, 6, 1, '#352f46', '#544054', '#453551');
-        for (let u = 106; u < 124; u += 3) line(P(u, 21, 19), P(u, 24, 19), '#8ca4ab');
-        box(132, 21, 18, 5, 4, 2, paper, '#c4a183', '#928499');
-        box(75, 10, 18, 6, 6, 2, '#554555', '#363047', '#26263a');
-        box(77, 12, 20, 2, 2, 12, '#fdc577', '#945f4f', '#433349');
-        for (let u of [169, 185]) rack(u, 15, 1);
-        // Refrigerator and espresso machine occupy the kitchen corner.
-        box(165, 79, 0, 27, 31, 42, '#bad3c7', '#6facaa', '#518893');
-        box(164, 78, 42, 29, 33, 3, '#d2ded2', '#7fa5b3', '#6795a5');
-        line(P(165, 110, 30), P(192, 110, 30), '#385269', 2);
-        box(174, 110, 32, 6, 1, 4, gold, '#ffe596', '#cc824f');
-        box(183, 110, 34, 4, 1, 5, paper, '#d6e1d6', '#aa9da1');
-        box(157, 125, 0, 34, 33, 15, '#a26951', '#97554c', '#714644');
-        box(156, 124, 15, 36, 35, 3, '#e9bc8e', '#d7996d', '#956855');
-        box(163, 128, 18, 19, 16, 15, '#b6614e', '#613442', '#442a38');
-        box(165, 142, 20, 14, 3, 10, '#484455', '#2d2b36', '#423d52');
-        box(161, 127, 32, 22, 18, 3, '#ed9460', '#d26a49', '#9d493a');
-        box(169, 143, 20, 8, 5, 5, '#5c3933', paper, '#dca982');
-        box(161, 144, 27, 3, 2, 3, mint, mint, mint);
-        for (let y of [32, 153]) box(0, y, 12, 3, 8, 45, '#c97168', '#944652', '#b95e60');
-        for (let [x, y] of [
-          [4, 117],
-          [48, 4],
-          [152, 4],
-          [4, 16],
-        ]) {
-          let [a, b] = P(x, y, 50);
-          line([a, b - 9], [a, b], '#271f36');
-          r(a - 2, b, 5, 6, '#e1874e');
-          r(a - 1, b + 1, 3, 4, paper);
+        let fog = g.createLinearGradient(0, horizon + 20, 0, h);
+        fog.addColorStop(0, '#121f3500');
+        fog.addColorStop(0.55, '#0d1a30b8');
+        fog.addColorStop(1, '#081223');
+        g.fillStyle = fog;
+        g.fillRect(0, horizon + 20, w, h);
+        for (let i = 0; i < w; i++) {
+          let x = rand(w),
+            y = horizon + 97 + rand(Math.max(1, h - horizon - 97));
+          r(x, y, rand(16), 1, rand(14) ? '#36507546' : '#a8755f57');
         }
       }
-      g = flat.getContext('2d');
-      skyline(true);
-      g = rc;
+      function walls() {
+        for (const left of [true, false]) {
+          let side = left ? cam.b : cam.a,
+            len = left ? 168 : 196;
+          const p = (u, z) => (left ? P(0, u, z) : P(u, 0, z));
+          if (side <= 0.035) {
+            line(p(0, 2), p(len, 2), '#a8bada', 2);
+            continue;
+          }
+          const block = (u, z, l, height, top, front) =>
+            left
+              ? box(-5, u, z, 5, l, height, top, '#2b3651', front)
+              : box(u, -5, z, l, 5, height, top, front, '#2b3651');
+          block(0, 0, len, 62, '#7488ad', left ? '#405876' : '#485677');
+          const windowFace = (a, b, z, y, c) => face([p(a, z), p(b, z), p(b, y), p(a, y)], c);
+          for (let u = 6; u < len - 20; u += 31) {
+            const v = Math.min(len - 3, u + 26);
+            windowFace(u, v, 54, 17, '#142642');
+            windowFace(u + 1, v - 1, 52, 20, '#809aca');
+            windowFace(u + 1, v - 1, 49, 21, '#6176a8');
+            for (let j = u + 2; j < v - 3; j += 5) {
+              let r = 24 + ((j * 13) % 12);
+              windowFace(j, j + 4, r, 21, '#334973');
+              if (j % 2) line(p(j + 1, r - 2), p(j + 2, r - 2), '#f1b686');
+            }
+            line(p(u + 13, 53), p(u + 13, 18), '#263a54', 2);
+            line(p(u, 35), p(v, 35), '#263a54');
+            line(p(u, 18), p(v, 18), '#9ba9c2', 2);
+          }
+          line(p(2, 59), p(len, 59), '#f5c282', 1);
+          line(p(0, 3), p(len, 3), '#212e4b', 3);
+          for (let u = 10; u < len - 15; u += 39) {
+            let [x, y] = p(u, 56);
+            line([x, y], [x, y + 5], '#2a2942');
+            r(x - 2, y + 6, 5, 4, '#fb9a4f');
+            r(x - 1, y + 7, 3, 2, paper);
+          }
+        }
+        if (cam.a > 0) {
+          // Pine shelves and alternating book spines on the rear wall.
+          for (let u of [12, 43, 154]) {
+            box(u, 1, 30, 28, 6, 3, '#ffc681', '#a85e48', '#743d40');
+            for (let i = 0; i < 5; i++)
+              box(
+                u + 1 + i * 5,
+                1,
+                33,
+                4,
+                4,
+                7 + ((i + u) % 5),
+                ['#b9e5da', '#fbd398', '#bb8cae'][i % 3],
+                ['#568da0', '#ab634c', '#b97963', '#5c6a87', '#c47c57'][i],
+                dark,
+              );
+          }
+        }
+        if (cam.b > 0) {
+          for (let v of [32, 153]) box(0, v, 12, 3, 8, 45, '#c97168', '#944652', '#b95e60');
+          if (homeState.curtain) {
+            for (let d = 36; d < 154; d += 4)
+              face(
+                [P(1, d, 56), P(1, d + 4, 56), P(1, d + 4, 16), P(1, d, 16)],
+                ['#733d55', '#9d5262', '#be6a6c', '#9d5262'][(d / 4) % 4],
+              );
+          }
+        } else {
+          for (const d of [80, 146]) box(0, d - 6, 0, 4, 13, 5, '#e9af87', '#9d5262', '#7488ab');
+        }
+      }
+      function street() {
+        plane(228, -600, -13, 90, 1200, '#253957');
+        line(P(298, -600, -13), P(298, 600, -13), '#8292a7', 2);
+        for (let j = -460; j < 460; j += 32) line(P(275, j, -12), P(275, j + 15, -12), '#a2abba', 2);
+        box(194, -90, -19, 40, 360, 10, '#526885', '#2d405b', '#324866');
+        for (let j = -84; j < 270; j += 13) line(P(195, j, -9), P(234, j, -9), '#3c506c');
+        line(P(233, -90, -9), P(233, 270, -9), '#97a9bd', 2);
+      }
+      function stopSign() {
+        let [a, b] = P(221, 81, -8);
+        r(a - 1, b - 29, 3, 29, dark);
+        r(a, b - 28, 1, 27, '#bcd0d4');
+        r(a - 7, b - 36, 15, 15, dark);
+        r(a - 6, b - 35, 13, 13, gold);
+        r(a - 3, b - 33, 7, 9, dark);
+        r(a - 1, b - 31, 3, 5, gold);
+        r(a - 7, b - 1, 14, 2, '#243855');
+        streetLamp();
+      }
+
+      function paintApartment() {
+        g = flat.getContext('2d');
+        g.clearRect(0, 0, w, h);
+        for (let pad = 11; pad > 0; pad -= 2) plane(-pad, -pad, -21, 198 + pad * 2, 170 + pad * 2, '#050c2524');
+        box(-2, 0, -20, 202, 172, 12, '#324868', '#131d32', '#1e2c46');
+        box(-1, 0, -8, 200, 170, 7, '#4f6282', '#304361', '#3b4b69');
+        wood();
+        walls();
+        for (let [x, y, w, d] of [
+          [7, 24, 47, 58],
+          [14, 124, 71, 36],
+          [69, 4, 84, 30],
+          [162, 77, 31, 37],
+          [157, 125, 36, 36],
+        ])
+          plane(x - 2, y + 2, 1, w, d, '#321c3644');
+        // Sort furniture groups by depth each time the view changes.
+        const pieces = [
+          [
+            29,
+            53,
+            () => {
+              box(4, 26, 0, 48, 55, 7, '#824e49', '#57374a', '#6c4446');
+              if (cam.b >= 0) box(3, 24, 5, 5, 57, 18, '#cc8962', '#673c4a', '#944f4b');
+              box(7, 26, 7, 43, 53, 7, '#fae4bc', '#b88988', '#d0a093');
+              for (let y of [31, 54]) box(9, y, 14, 11, 19, 4, '#ffe9cc', '#d7afb1', '#cd9791');
+              box(24, 25, 13, 29, 55, 5, '#6a85aa', '#465482', '#40557a');
+              box(23, 25, 18, 5, 55, 1, '#a4bfd0', '#6a94a6', '#7597b4');
+              for (let u = 31; u < 51; u += 8) {
+                line(P(u, 26, 18), P(u, 79, 18), '#839ac2');
+                line(P(u, 80, 18), P(u, 80, 12), '#7794b6');
+              }
+              for (let d = 32; d < 80; d += 12) line(P(28, d, 18), P(52, d, 18), '#9ba9c2');
+            },
+          ],
+          [
+            30,
+            141,
+            () => {
+              box(11, 126, 1, 42, 30, 9, '#406374', '#354761', '#273c56');
+              box(10, 126, 6, 6, 30, 15, '#86b5b5', '#537787', '#497188');
+              for (let y of [128, 141]) box(16, y, 9, 33, 13, 4, '#74a3a2', '#588687', '#466577');
+              for (let y of [124, 153]) box(10, y, 4, 43, 6, 14, '#638e98', '#486176', '#364859');
+              box(20, 132, 13, 11, 12, 8, '#ed915c', '#b56047', '#e17a50');
+            },
+          ],
+          [
+            69,
+            140,
+            () => {
+              box(57, 128, 0, 24, 23, 12, '#784146', '#744542', '#54374a');
+              box(56, 127, 12, 26, 25, 3, '#f3bc78', '#ae694c', '#95543e');
+              box(71, 130, 15, 6, 8, 1, paper, '#ae7352', '#945840');
+            },
+          ],
+          [
+            12,
+            105,
+            () => {
+              plant(12, 105);
+              if (homeState.plant) {
+                let [x, y] = P(12, 105, 23);
+                for (let i of [-6, 0, 6]) {
+                  r(x + i, y + Math.abs(i) * 0.52, 3, 3, '#ffa8b3');
+                  r(x + i + 1, y + 1 + Math.abs(i) * 0.52, 1, 1, paper);
+                }
+              }
+            },
+          ],
+          [13, 11, () => plant(13, 11)],
+          [146, 15, () => plant(146, 15)],
+          [
+            110,
+            16,
+            () => {
+              // Desk with two displays, keyboard, lamp and a small server rack.
+              for (let i of [71, 144]) box(i, 6, 1, 5, 23, 13, '#b88567', '#683d41', '#4c3345');
+              box(69, 4, 14, 82, 26, 4, '#e9a969', '#9e5e49', '#78434a');
+              box(70, 25, 17, 80, 3, 1, '#ffca88', '#cb8351', '#9e6543');
+              for (let x of [90, 116]) {
+                box(x + 7, 9, 18, 7, 6, 6, '#677a9a', '#41445e', '#192637');
+                box(x, 9, 22, 24, 4, 17, '#8694a3', '#10182e', '#242843');
+                if (cam.a > 0)
+                  for (let j = 0; j < 4; j++)
+                    line(
+                      P(x + 2, 13, 36 - j * 3),
+                      P(x + 11 + ((j * 5) % 10), 13, 36 - j * 3),
+                      [mint, '#5c7da2', '#d9a7bd', '#639acd'][j],
+                    );
+              }
+              box(104, 20, 18, 21, 6, 1, '#352f46', '#544054', '#453551');
+              for (let u = 106; u < 124; u += 3) line(P(u, 21, 19), P(u, 24, 19), '#8ca4ab');
+              box(132, 21, 18, 5, 4, 2, paper, '#c4a183', '#928499');
+              box(75, 10, 18, 6, 6, 2, '#554555', '#363047', '#26263a');
+              box(77, 12, 20, 2, 2, 12, '#fdc577', '#945f4f', '#433349');
+              if (homeState.lamp) {
+                const [a, b] = P(77, 11, 31);
+                let gradient = g.createRadialGradient(a, b, 2, a, b, 48);
+                gradient.addColorStop(0, '#ffc87583');
+                gradient.addColorStop(1, '#ffbc5c00');
+                g.fillStyle = gradient;
+                g.fillRect(a - 49, b - 49, 98, 98);
+              }
+              box(
+                73,
+                8,
+                30,
+                10,
+                10,
+                6,
+                homeState.lamp ? gold : '#b68777',
+                homeState.lamp ? paper : '#9f6b6b',
+                homeState.lamp ? orange : '#ac7462',
+              );
+            },
+          ],
+          [169, 15, () => rack(169, 15, 1)],
+          [185, 15, () => rack(185, 15, 1)],
+          [
+            179,
+            94,
+            () => {
+              // Refrigerator and espresso machine occupy the kitchen corner.
+              box(165, 79, 0, 27, 31, 42, '#bad3c7', '#6facaa', '#518893');
+              box(164, 78, 42, 29, 33, 3, '#d2ded2', '#7fa5b3', '#6795a5');
+              line(P(165, 110, 30), P(192, 110, 30), '#385269', 2);
+              box(174, 110, 32, 6, 1, 4, gold, '#ffe596', '#cc824f');
+              box(183, 110, 34, 4, 1, 5, paper, '#d6e1d6', '#aa9da1');
+              if (homeState.fridge) {
+                box(166, 111, 3, 22, 1, 25, paper, '#e6eccc', '#a7c0ba');
+                for (let z of [9, 19]) {
+                  line(P(166, 112, z), P(188, 112, z), '#7a93a0');
+                  for (let x of [169, 179])
+                    box(x, 112, z, 4, 3, 6, '#d9ede6', x === 169 ? '#db765d' : '#55a39d', '#44656e');
+                }
+                box(188, 110, 2, 3, 21, 26, '#d7d5c6', '#77b5ae', '#5b8b94');
+              } else {
+                box(167, 111, 12, 3, 2, 13, white, '#d0f4e6', '#729aa5');
+              }
+            },
+          ],
+          [
+            174,
+            142,
+            () => {
+              box(157, 125, 0, 34, 33, 15, '#a26951', '#97554c', '#714644');
+              box(156, 124, 15, 36, 35, 3, '#e9bc8e', '#d7996d', '#956855');
+              box(163, 128, 18, 19, 16, 15, '#b6614e', '#613442', '#442a38');
+              box(165, 142, 20, 14, 3, 10, '#484455', '#2d2b36', '#423d52');
+              box(161, 127, 32, 22, 18, 3, '#ed9460', '#d26a49', '#9d493a');
+              box(169, 143, 20, 8, 5, 5, '#5c3933', paper, '#dca982');
+              box(161, 144, 27, 3, 2, 3, mint, mint, mint);
+            },
+          ],
+        ];
+        pieces.sort((a, b) => (a[0] - b[0]) * cam.b + (a[1] - b[1]) * cam.a);
+        for (let [, , paint] of pieces) paint();
+        dirty = false;
+      }
       function chairAt(x, y) {
         box(x - 6, y - 7, 3, 13, 12, 4, '#894139', '#402f3e', '#392f47');
         box(x - 7, y - 7, 7, 15, 14, 4, '#e39051', '#a95645', '#874542');
@@ -1781,71 +1931,36 @@
           r(i - 2, j, 4, 3, dark);
         }
       }
+
       function drawHome(t) {
+        orbitScene = true;
+        if (dirty) {
+          drawSky();
+          street();
+          paintApartment();
+        }
         g = rc;
+        g.drawImage(backdrop, 0, 0);
+        // Occlusion: the street is behind the apartment when viewed from its other side.
+        if (cam.b <= 0) drawStreetLife(t);
         g.drawImage(flat, 0, 0);
+        if (cam.b > 0) drawStreetLife(t);
         const dawn = seen > 0 || phase === 'ending';
         if (dawn) {
-          g.fillStyle = seen ? '#ffbf6d2e' : `rgba(255,181,103,${clamp((age - sceneAt) / 3500) * 0.19})`;
-          g.fillRect(0, 0, 460, 296);
+          g.fillStyle = seen ? '#ffbf6d28' : `rgba(255,181,103,${clamp((age - sceneAt) / 3500) * 0.16})`;
+          g.fillRect(0, 0, w, h);
         } else {
-          for (let i = 0; i < 172; i++) {
-            let x = (i * 71 + Math.floor(i / 3) * 11) % 460,
-              y = (i * 41 + Math.floor(t * 47)) % 291;
-            if (y < Math.abs(x - 218) / 2 + 7 || x < 47 || x > 419 || y > 275 - Math.abs(x - 246) / 2)
-              line([x, y], [x - 1, y + 3], '#7895b4');
+          for (let i = 0; i < Math.min(620, (w * h) / 580); i++) {
+            const x = (i * 71 + Math.floor(i / 3) * 11) % w,
+              y = (i * 41 + Math.floor(t * 47)) % h;
+            const [u, v] = unproject(x, y);
+            if (u < -70 || u > 233 || v < -70 || v > 193) line([x, y], [x - 1, y + 3], '#8caad97a');
           }
-        }
-        if (homeState.curtain) {
-          for (let i = 36; i < 154; i++) {
-            let [x, y] = P(1, i, 56);
-            r(x, y, 1, 40, ['#733d55', '#9d5262', '#be6a6c', '#9d5262'][Math.floor(i / 4) % 4]);
-          }
-        }
-        if (homeState.lamp) {
-          const [a, b] = P(77, 11, 31);
-          let gradient = g.createRadialGradient(a, b, 2, a, b, 48);
-          gradient.addColorStop(0, '#ffc87583');
-          gradient.addColorStop(1, '#ffbc5c00');
-          g.fillStyle = gradient;
-          g.fillRect(a - 49, b - 49, 98, 98);
-        }
-        box(
-          73,
-          8,
-          30,
-          10,
-          10,
-          6,
-          homeState.lamp ? gold : '#b68777',
-          homeState.lamp ? paper : '#9f6b6b',
-          homeState.lamp ? orange : '#ac7462',
-        );
-        if (homeState.fridge) {
-          box(166, 111, 3, 22, 1, 25, paper, '#e6eccc', '#a7c0ba');
-          for (let z of [9, 19]) {
-            line(P(166, 112, z), P(188, 112, z), '#7a93a0');
-            for (let x of [169, 179])
-              box(x, 112, z, 4, 3, 6, '#d9ede6', x === 169 ? '#db765d' : '#55a39d', '#44656e');
-          }
-          box(188, 110, 2, 3, 21, 26, '#d7d5c6', '#77b5ae', '#5b8b94');
-        } else {
-          box(167, 111, 12, 3, 2, 13, white, '#d0f4e6', '#729aa5');
         }
         if (homeState.coffee) {
           let [x, y] = P(172, 147, 25);
           for (let i = 0; i < 4; i++)
             r(x + Math.round(Math.sin(2 * i + t * 2) * 2), y - ((t * 9 + i * 4) % 17), 2, 3, '#fff4d2ca');
-        }
-        if (homeState.plant) {
-          for (let [x, y] of [
-            [119, 118],
-            [126, 116],
-            [134, 120],
-          ]) {
-            r(x, y, 3, 3, '#ffa8b3');
-            r(x + 1, y + 1, 1, 1, paper);
-          }
         }
         if (phase === 'running' || phase === 'review') {
           const a = P(172, 24, 28);
@@ -1890,7 +2005,11 @@
           r(x + 2, y - 15, 1, 1, mint);
           r(x - 1, y - 14, 3, 1, mint);
         }
-        if (!moving && !pose && phase !== 'ending') marker(x, y - 37, gold, 'KEZ', true);
+
+        orbitScene = false;
+      }
+      function drawStreetLife(t) {
+        stopSign();
         if (!seen && phase !== 'ending') {
           kid(0);
           bus(Math.min(176, 68 + t * 27), false);
@@ -1905,7 +2024,7 @@
             r(u - 3, w - 2, 6, 5, gold);
             r(u, w, 2, 2, dark);
           }
-          if (a > 1) marker(370, 193, gold, a >= 1.77 ? 'Đã đón khách' : 'Mở cửa', true);
+          if (a > 1) marker(...P(224, 65, 39), gold, a >= 1.77 ? 'Đã đón khách' : 'Mở cửa', true);
         } else if (seen) {
           bus(92, false);
           let [a, b] = P(266, 132, 7);
@@ -1914,6 +2033,154 @@
         }
       }
 
+      function layoutItems() {
+        if (!$('phone')) return;
+        const spots = objects.map((o) => {
+          let pos = o.id === 'chair' ? [...seat, 12] : o.pos;
+          if ((o.id === 'curtain' || o.id === 'window') && cam.b <= 0.035) pos = [0, pos[1], 5];
+          const [x, y] = project(...pos);
+          return { el: $(o.id), x: x * px, y: y * world.clientHeight / h };
+        });
+        // Separate crowded hit areas at grazing angles. Keep each center fully tappable.
+        const radius = Math.max(14, Math.min(31, px * 14));
+        for (let k = 0; k < 6; k++)
+          for (let i = 0; i < spots.length; i++)
+            for (let j = i + 1; j < spots.length; j++) {
+              const a = spots[i],
+                b = spots[j],
+                dx = b.x - a.x,
+                dy = b.y - a.y,
+                d = Math.hypot(dx, dy) || 1;
+              if (d >= radius * 1.65) continue;
+              const shift = (radius * 1.65 - d) / 2;
+              let x = ((dx || (!dy ? 1 : 0)) * shift) / d,
+                y = (dy * shift) / d;
+              a.x -= x;
+              a.y -= y;
+              b.x += x;
+              b.y += y;
+            }
+        for (const { el, x, y } of spots) {
+          el.style.left = clamp(x, radius + 2, w * px - radius - 2) + 'px';
+          el.style.top = clamp(y, radius + 2, h * px - radius - 2) + 'px';
+          el.style.setProperty('--hit', radius * 2 + 'px');
+          if (el.classList.contains('goal')) {
+            // Prefer above the item; offset along the edge when a neighbor would be covered.
+            const half = Math.ceil(el.firstElementChild.offsetWidth / 2) + 3;
+            const height = el.firstElementChild.offsetHeight + 5;
+            const candidates = [0, -half + 9, half - 9].flatMap((dx) => [-1, 1].map(sign => {
+              const mid = clamp(x + dx, half, world.clientWidth - half);
+              const top = sign < 0 ? y - radius - height : y + radius - 3;
+              const overlap = top < 0 || top + height > world.clientHeight || spots.some(p =>
+                p.el !== el && Math.abs(p.x - mid) < half && p.y >= top - 2 && p.y <= top + height + 2);
+              return {mid, sign, overlap};
+            }));
+            const choice = candidates.find(c => !c.overlap) || candidates[0];
+            el.classList.toggle('below', choice.sign === 1);
+            el.style.setProperty('--label-shift', choice.mid - x + 'px');
+            el.firstElementChild.style.pointerEvents = choice.overlap ? 'none' : 'auto';
+          } else {
+            el.style.setProperty('--label-shift', clamp(x, 53, world.clientWidth - 53) - x + 'px');
+            el.firstElementChild.style.pointerEvents = 'none';
+          }
+        }
+      }
+      function moveChair() {
+        layoutItems();
+      }
+      function hush() {
+        clearTimeout(bubbleTimer);
+        $('bubble').hidden = true;
+        $('hint').classList.add('dim');
+      }
+      function say(name, msg) {
+        hush();
+        $('who').textContent = name;
+        $('speech').textContent = msg;
+        if (pc.open || phase === 'running' || (phase === 'ring' && !document.body.dataset.last)) return;
+        $('bubble').hidden = false;
+        bubbleTimer = setTimeout(hush, phase === 'won' ? 8500 : 4800);
+      }
+      function orbitTo(yaw, pitch = cam.pitch) {
+        if (pc.open) return;
+        hush();
+        let delta = ((yaw - cam.yaw + 540) % 360) - 180;
+        spin = tiny.matches
+          ? null
+          : { from: cam.yaw, delta, start: performance.now(), pitch: cam.pitch, goal: pitch };
+        if (!spin) {
+          setView(yaw, pitch);
+          drawHome(0);
+        }
+      }
+      function animateOrbit(now) {
+        if (!spin) return;
+        const f = clamp((now - spin.start) / 310),
+          q = 1 - (1 - f) ** 3;
+        setView(spin.from + spin.delta * q, spin.pitch + (spin.goal - spin.pitch) * q);
+        if (f === 1) spin = null;
+      }
+      const quarter = (sign) =>
+        orbitTo(90 * (Math.round((spin ? spin.from + spin.delta : cam.yaw) / 90) + sign));
+      $('compass').onclick = () => quarter(1);
+      let suppressClick = false;
+      world.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0 || pc.open) return;
+        spin = null;
+        suppressClick = false;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, angle: cam.yaw, pitch: cam.pitch, moved: false };
+      });
+      world.addEventListener('pointermove', (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        let dx = e.clientX - drag.x,
+          dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+        if (!drag.moved) {
+          hush();
+          drag.moved = true;
+          world.setPointerCapture(e.pointerId);
+          world.classList.add('panning');
+        }
+        suppressClick = true;
+        setView(
+          drag.angle + (dx * 180) / Math.max(230, world.clientWidth * 0.6),
+          drag.pitch - (dy * 0.65) / world.clientHeight,
+        );
+      });
+      function stopDrag(e) {
+        // Touch hands capture from the hit object to the floor on the first move.
+        if (e?.type === 'lostpointercapture' && e.target !== world) return;
+        if (drag && (!e || drag.id === e.pointerId)) {
+          drag = null;
+          world.classList.remove('panning');
+        }
+      }
+      for (let name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+        window.addEventListener(name, stopDrag);
+      window.addEventListener('blur', () => stopDrag());
+      world.addEventListener(
+        'click',
+        (e) => {
+          if (suppressClick && e.detail) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+          suppressClick = false;
+        },
+        true,
+      );
+      room.onclick = (e) => {
+        let b = room.getBoundingClientRect();
+        const tag = world.querySelector('.goal span');
+        if (tag) {
+          const bounds = tag.getBoundingClientRect();
+          if (e.clientX >= bounds.left && e.clientX <= bounds.right && e.clientY >= bounds.top && e.clientY <= bounds.bottom) {
+            tag.parentElement.click();
+            return;
+          }
+        }
+        walk(unproject(((e.clientX - b.left) * w) / b.width, ((e.clientY - b.top) * h) / b.height));
+      };
       const jobs = [
         {
           name: 'Trạm số 0',
@@ -2039,16 +2306,11 @@
           ],
         };
       }
-      function say(name, msg) {
-        $('who').textContent = name;
-        $('speech').textContent = msg;
-        portrait($('portrait'), 3);
-      }
       function refresh() {
         document.body.dataset.phase = phase;
         const won = phase === 'won',
           ring = phase === 'ring';
-        $('number').textContent = `Ca 0${mission + 1} / 03`;
+
         $('time').textContent =
           phase === 'ending'
             ? '05:41'
@@ -2063,27 +2325,16 @@
                     : phase === 'running'
                       ? '05:21'
                       : '05:12';
-        $('weather').textContent = seen ? 'Trời hửng nắng' : 'Mưa sớm';
+
         const target =
           ring || (won && mission < 2) ? 'phone' : ['brief', 'review', 'running'].includes(phase) ? 'pc' : '';
-        $('state').textContent = {
+        $('event').textContent = {
           ring: 'Điện thoại đang rung',
           brief: 'Đã nhận yêu cầu',
           running: 'Đội đang làm việc',
-          review: 'Chờ KEZ duyệt',
+          review: 'Bản thử sẵn sàng trên máy tính.',
           ending: 'Xe đang quay lại',
           won: 'Đã bàn giao',
-        }[phase];
-        $('next').textContent = {
-          ring: 'Chạm điện thoại cạnh sofa để nghe máy.',
-          brief: 'Chạm máy tính hoặc ghế xoay để vào bàn.',
-          running: 'Có thể rời bàn. Các cộng sự vẫn làm việc.',
-          review: 'Máy tính có kết quả. Mở để kiểm tra trước khi gửi.',
-          ending: 'Trạm số 0 đã hiện trên bản đồ của bác tài.',
-          won:
-            mission < 2
-              ? 'Chạm điện thoại nhận ca tiếp theo hoặc dạo quanh căn hộ.'
-              : 'Chạm điện thoại để đọc lại tin nhắn, hoặc chơi lại cả ba ca.',
         }[phase];
         $('replay').hidden = !won;
         for (let o of objects) {
@@ -2100,6 +2351,7 @@
                 }[phase]
               : o.name;
         }
+        layoutItems();
       }
       function reset() {
         draft = '';
@@ -2118,12 +2370,15 @@
         selected = -1;
         jobStep = -1;
         document.body.dataset.last = '';
-        moveChair();
+        spin = null;
+        setView(0, 0.53);
         refresh();
         say(
           'KEZ · Kỹ sư AI',
           'Tôi từng lập trình cho mình cười mỗi khi máy báo xanh. Sáng nay tôi đã cười nhầm.',
         );
+        $('hint').classList.remove('dim');
+        setTimeout(() => $('hint').classList.add('dim'), 4500);
         drawHome(0);
       }
       function receive() {
@@ -2138,7 +2393,8 @@
       function use(id) {
         if (phase === 'ending') return;
         document.body.dataset.last = id;
-        const me = 'KEZ · Căn hộ 07';
+        const me = 'KEZ';
+        dirty = true;
         if (id === 'phone') {
           if (phase === 'ring' || (phase === 'won' && mission < 2)) {
             if (phase === 'won') mission++;
@@ -2201,16 +2457,13 @@
         el.style.left = (x / 460) * 100 + '%';
         el.style.top = (y / 296) * 100 + '%';
       }
-      function moveChair() {
-        place($('chair'), ...P(...seat, 12));
-      }
       for (let o of objects) {
         let el = document.createElement('button');
         el.id = o.id;
         el.className = 'target';
         el.setAttribute('aria-label', o.name);
         el.append(document.createElement('span'));
-        place(el, ...P(...o.pos));
+
         el.onclick = () => walk(o.id === 'chair' ? seat : o.at, o.id);
         $('floor').append(el);
       }
@@ -2221,12 +2474,14 @@
         // Near a corner, snapping both coordinates down can land inside the furniture.
         if (!canStand(...point)) {
           const neighbors = [];
-          for (const dx of [-4, 0, 4]) for (const dy of [-4, 0, 4]) {
-            const x = point[0] + dx, y = point[1] + dy;
-            if (canStand(x, y)) neighbors.push([x, y]);
-          }
-          const distance = ([x,y]) => Math.hypot(x-hero.x,y-hero.y);
-          point = neighbors.sort((a,b) => distance(a)-distance(b))[0];
+          for (const dx of [-4, 0, 4])
+            for (const dy of [-4, 0, 4]) {
+              const x = point[0] + dx,
+                y = point[1] + dy;
+              if (canStand(x, y)) neighbors.push([x, y]);
+            }
+          const distance = ([x, y]) => Math.hypot(x - hero.x, y - hero.y);
+          point = neighbors.sort((a, b) => distance(a) - distance(b))[0];
         }
         let queue = [point],
           parent = new Map([[key(point), null]]),
@@ -2272,6 +2527,7 @@
       }
       function walk(dest, id) {
         if (pc.open || phase === 'ending') return;
+        hush();
         releasePose();
         document.body.dataset.last = '';
         pending = id;
@@ -2282,12 +2538,6 @@
         }
         drawHome(clock / 1000);
       }
-      room.onclick = (e) => {
-        let b = room.getBoundingClientRect(),
-          u = ((e.clientX - b.left) * 460) / b.width - 218,
-          v = ((e.clientY - b.top) * 296) / b.height - 82;
-        walk([v + u / 2, v - u / 2]);
-      };
       const vectors = {
         w: [-1, -1],
         a: [-1, 1],
@@ -2301,7 +2551,16 @@
       document.addEventListener('keydown', (e) => {
         if (pc.open || e.ctrlKey || e.altKey || e.metaKey || phase === 'ending') return;
         let key = e.key.toLowerCase();
+        if (['q', 'r', 'home', 'pageup', 'pagedown'].includes(key)) {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (key === 'home') orbitTo(0, 0.53);
+          else if (key === 'q' || key === 'r') quarter(key === 'q' ? -1 : 1);
+          else orbitTo(cam.yaw, cam.pitch + (key === 'pageup' ? 0.1 : -0.1));
+          return;
+        }
         if (Object.hasOwn(vectors, key)) {
+          hush();
           e.preventDefault();
           pose = '';
           route = [];
@@ -2334,7 +2593,10 @@
           return;
         }
         if (keys.size) {
-          const [a, b] = [...keys].reduce(([x, y], k) => [x + vectors[k][0], y + vectors[k][1]], [0, 0]),
+          const [u, v] = [...keys].reduce(([x, y], k) => [x + vectors[k][0], y + vectors[k][1]], [0, 0]),
+            theta = cam.yaw * radians,
+            a = u * Math.cos(theta) + v * Math.sin(theta),
+            b = v * Math.cos(theta) - u * Math.sin(theta),
             n = Math.hypot(a, b) || 1;
           let x = hero.x + (a / n) * dt * 0.085,
             y = hero.y + (b / n) * dt * 0.085;
@@ -2400,13 +2662,15 @@
         drawOffice();
       }
       function openPC() {
+        hush();
+        spin = null;
         keys.clear();
         pc.showModal();
         let j = jobs[mission];
         if (phase === 'brief') {
           monitor(
             'mail',
-            `<div class="customer">${j.client}</div><h2>${j.name}</h2><p>${j.msg}</p><p id="evidence">${j.goal}</p><button id="app"><span class="appIcon">${appArt}</span><span><b>Mở Ca Trực</b><small>Ứng dụng điều phối do KEZ viết</small></span></button><small>Chạm ra ngoài hoặc nhấn Esc để rời bàn.</small>`,
+            `<div class="customer">${j.client}</div><h2>${j.name}</h2><p>${j.msg}</p><p id="evidence">${j.goal}</p><button id="app"><span class="appIcon">${appArt}</span><span><b>Mở Ca Trực</b><small>Ứng dụng điều phối do KEZ viết</small></span></button><small>Dữ liệu mô phỏng. Chạm ra ngoài hoặc nhấn Esc để rời bàn.</small>`,
           );
           report(
             3,
@@ -2567,7 +2831,7 @@
         phase = 'review';
         jobStep = 4;
         refresh();
-        say('Gác · Chờ duyệt', 'Đã thử xong. Chưa có gì được gửi cho khách.');
+        hush();
         if (pc.open) reviewScreen();
       }
       function reviewScreen() {
@@ -2649,8 +2913,7 @@
         phase = 'ending';
         sceneAt = age;
         refresh();
-        $('state').textContent = mission === 0 ? 'Xe đang quay lại' : 'Đang bàn giao';
-        $('next').textContent = mission === 0 ? 'Nhìn sang trạm 0 ở góc phải.' : 'Đang chờ khách xác nhận.';
+        if (mission === 0) orbitTo(0, 0.53);
         say('KEZ · Đã duyệt', job.effects[selected]);
         if (tiny.matches) win();
       }
@@ -2822,13 +3085,15 @@
         }
       }
       function tick(now) {
-        let dt = Math.min(65, now - lastFrame);
+        const dt = now - lastFrame;
         if (dt >= 30) {
           lastFrame = now;
           if (!document.hidden) {
             age += dt;
+            animateOrbit(now);
             if (!tiny.matches) clock += dt;
-            move(dt);
+            // Only walking needs a bounded step; slow rendering must not lengthen jobs.
+            move(Math.min(65, dt));
             if (phase === 'running') {
               const k = Math.floor((age - sceneAt) / job.duration);
               if (k >= 4 || tiny.matches) completeWork();
@@ -2845,6 +3110,9 @@
         }
         requestAnimationFrame(tick);
       }
+      document.addEventListener('visibilitychange', () => { lastFrame = performance.now(); });
+      window.addEventListener('resize', resizeRoom);
+      resizeRoom();
       reset();
       requestAnimationFrame(tick);
     </script>
