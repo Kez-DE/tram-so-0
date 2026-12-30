@@ -2,690 +2,1085 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#101623" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101525" />
     <meta
       name="description"
-      content="Hóa thân thành KEZ, một AI trực đêm. Chỉ huy ba nhân viên dữ liệu để chiếc xe buýt quay lại đón một em nhỏ."
+      content="Một căn hộ dưới mưa, ba cộng sự do bạn lập trình và một em nhỏ chờ xe. Vào ca trực cùng KEZ, kỹ sư AI của thành phố."
     />
-    <title>Trạm Số 0 • Ca trực của KEZ</title>
+    <title>Trạm Số 0 · Lần tôi cười nhầm</title>
     <link rel="icon" href="data:," />
     <style>
       :root {
         color-scheme: dark;
-        --milk: #fff3d8;
-        --sun: #ffda84;
-        --muted: #b1bfd5;
-        --bg: #0e1421;
-        --line: #35435a;
-        --ink: #66eaca;
+        --navy: #111829;
+        --line: #455477;
+        --gold: #ffda87;
+        --mint: #7bf1c6;
+        --soft: #c2cbe2;
+        --ivory: #fff4d8;
+        --ink: #151e30;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
       }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: #f4f4ef;
+        color: #f8f7ef;
+        background: #101526;
         font:
-          16px/1.45 -apple-system,
+          16px/1.46 -apple-system,
           BlinkMacSystemFont,
           'Segoe UI',
           sans-serif;
       }
-      button {
-        font: inherit;
-        color: inherit;
-        cursor: pointer;
-        touch-action: manipulation;
-        background: #24344c;
-        border: 1px solid #475975;
-        border-radius: 7px;
-        padding: 10px 14px;
-        min-height: 44px;
-        font-weight: 600;
-        transition: background 0.15s;
+      body:has(dialog[open]) {
+        overflow: hidden;
       }
-      button:hover {
-        background: #364b67;
-      }
-      button:focus-visible {
-        outline: 3px solid var(--sun);
-        outline-offset: 3px;
-      }
-      button:disabled {
-        opacity: 0.48;
-        cursor: default;
-      }
-      button:active:not(:disabled) {
-        transform: translateY(1px);
+      main {
+        width: min(100%, 1450px);
+        min-height: 100svh;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 12px 16px;
       }
       h1,
       h2,
-      p {
+      h3,
+      p,
+      figure {
         margin: 0;
       }
+      h1 {
+        line-height: 0;
+      }
       canvas {
-        image-rendering: pixelated;
         display: block;
+        image-rendering: pixelated;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+        padding: 0;
+        background: none;
+        border: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
       }
       ::selection {
-        color: #142131;
-        background: var(--sun);
+        color: #172034;
+        background: var(--gold);
       }
       [hidden] {
         display: none !important;
       }
-      main {
-        width: min(96%, 1450px);
-        margin: auto;
-        padding: clamp(12px, 3vh, 34px) 0;
-      }
-      header,
-      .shift,
-      .mast,
-      .readout,
-      .worker,
-      .zoom,
-      .controls,
-      .tabs,
-      .record,
-      .meta,
-      .tag,
-      .measure {
+      .row,
+      .hud,
+      .ribbon,
+      .dialogue,
+      .line,
+      .credits,
+      .top,
+      .staff,
+      .status,
+      .ticket,
+      .deliver,
+      .progress {
         display: flex;
         align-items: center;
       }
-      header,
-      .mast,
-      .meta,
-      .record {
+      .hud,
+      .ribbon,
+      .credits,
+      .top,
+      .line {
         justify-content: space-between;
       }
-      header {
-        gap: 14px;
-        margin: 0 0 clamp(14px, 2.4vh, 26px);
-      }
-      #logo {
-        width: clamp(166px, 17vw, 228px);
-        height: auto;
-      }
-      .shift {
-        gap: 14px;
-        color: var(--muted);
-        font-weight: 600;
-        font-size: 14px;
-      }
-      .shift strong {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        color: var(--milk);
-      }
-      .signal,
-      .dot {
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--ink);
-        flex: none;
-      }
-      .signal {
-        background: #74edc5;
-        box-shadow: 0 0 10px #74edc58c;
-      }
-      .time {
-        font: 700 15px monospace;
-        color: var(--sun);
-        padding: 2px 0 2px 14px;
-        border-left: 1px solid var(--line);
-      }
-      .game {
-        display: grid;
-        grid-template-columns: minmax(0, 2.27fr) minmax(344px, 1fr);
-        border: 1px solid #35455c;
-        border-radius: 14px;
-        overflow: hidden;
-        background: #172234;
-        box-shadow: 0 18px 50px #01030a55;
-      }
-      .map {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        background: #131d2d;
-      }
-      .scene {
+      .stage {
         position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 1;
-        overflow: hidden;
-        background: #171f30;
+        width: min(100%, calc((100svh - 182px) * 1.554), 1250px);
+        min-width: min(100%, 690px);
         isolation: isolate;
+        overflow: hidden;
+        background: #192844;
+        border-radius: 11px 11px 0 0;
+        box-shadow: 0 18px 64px #05091790;
       }
+      .world {
+        position: relative;
+        aspect-ratio: 460 / 296;
+        transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        transform-origin: 69% 43%;
+      }
+      body:has(#pcWindow[open]) .world {
+        transform: scale(1.18);
+      }
+      #room,
       #office {
         width: 100%;
         height: auto;
-        max-height: max(470px, 70vh);
-        object-fit: contain;
-        transform-origin: 50% 54%;
-        transition: transform 0.2s;
+        touch-action: manipulation;
       }
-      .zoom {
+      #room {
+        cursor: crosshair;
+      }
+      .hud {
+        inset: 0 0 auto;
         position: absolute;
-        right: 13px;
-        top: 14px;
-        flex-direction: column;
-        gap: 5px;
+        pointer-events: none;
+        padding: clamp(12px, 2.2vw, 26px);
+        align-items: flex-start;
+        background: linear-gradient(#10152bc9, transparent);
+        gap: 12px;
       }
-      .zoom button {
-        display: grid;
-        place-items: center;
-        min-height: 40px;
-        min-width: 40px;
-        padding: 7px;
-        background: #101825e8;
-        border-color: #48556c;
+      .hud h1 canvas {
+        width: clamp(142px, 17vw, 219px);
       }
-      .zoom button:hover {
-        background: #374968;
+      .edition {
+        color: #f0ddbe;
+        letter-spacing: 0.018em;
+        font-size: 14px;
+        margin-top: 6px;
+        text-shadow: 0 1px 3px #000;
       }
-      svg {
+      .time {
+        text-align: right;
+        font: 700 clamp(19px, 2.1vw, 30px)/1.1 var(--mono);
+        color: var(--ivory);
+        text-shadow: 0 2px #182137;
+      }
+      .weather {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        margin-top: 7px;
+        color: #e1edff;
+        font-size: 13px;
+      }
+      .weather svg,
+      .ico {
         width: 20px;
         height: 20px;
         stroke: currentColor;
-        stroke-width: 2;
+        stroke-width: 1.7;
         fill: none;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      .tag {
+      .target,
+      .staffPin {
         position: absolute;
-        left: 14px;
-        top: 14px;
-        gap: 8px;
-        padding: 7px 11px;
-        background: #101824ed;
-        border: 1px solid #425066;
-        border-radius: 7px;
+        transform: translate(-50%, -50%);
+        border-radius: 30%;
+        display: grid;
+        place-items: center;
+        outline-offset: -1px;
+        width: max(8.2%, 32px);
+        height: max(12%, 32px);
+        color: var(--ivory);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .target:focus-visible,
+      .staffPin:focus-visible {
+        outline: 2px dashed var(--gold);
+      }
+      .target span {
+        position: absolute;
+        bottom: 92%;
+        display: none;
+        pointer-events: none;
+        padding: 5px 10px;
+        white-space: nowrap;
+        border-radius: 5px;
+        background: #101725f5;
+        font-weight: 650;
+        font-size: clamp(12px, 1.16vw, 15px);
+        line-height: 1.22;
+        box-shadow: 0 4px 12px #10142655;
+      }
+      .target span:after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: calc(50% - 5px);
+        border: 5px solid transparent;
+        border-top-color: inherit;
+      }
+      .target.goal {
+        z-index: 2;
+      }
+      .target.goal span {
+        display: block;
+        color: #201d32;
+        background: var(--gold);
+        border-color: var(--gold);
+        animation: prompt 2.4s steps(6) infinite;
+      }
+      .target:focus-visible span,
+      .target:hover span {
+        display: block;
+        border-color: #101725;
+        z-index: 5;
+      }
+      .target:hover,
+      .target:focus-visible {
+        z-index: 4;
+      }
+      .target.goal:hover span {
+        border-color: var(--gold);
+      }
+      .target.goal span:after {
+        border-top-color: var(--gold);
+      }
+      #lamp,
+      #window,
+      #curtain {
+        width: max(6%, 30px);
+      }
+      #phone {
+        width: max(7%, 32px);
+        height: max(10%, 32px);
+      }
+      .stage:has(.target:not(.goal):hover) .goal span {
+        visibility: hidden;
+      }
+      .ribbon {
+        pointer-events: none;
+        position: absolute;
+        inset: auto 0 0;
+        background: linear-gradient(transparent, #101828dc);
+        padding: 24px 20px 12px;
+        color: #e9ebff;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 550;
+        gap: 10px;
       }
-      .readout {
-        border-top: 1px solid var(--line);
-        min-height: 84px;
-        gap: 15px;
-        padding: 14px 20px;
-        line-height: 1.42;
-        background: #142033;
+      .ribbon b {
+        color: var(--mint);
+        font-weight: 650;
       }
-      .readout canvas {
-        flex: none;
-        width: 52px;
-        height: 52px;
-        background: #253750;
-        border: 1px solid #455672;
-        border-radius: 9px;
-      }
-      .readout strong {
-        font-size: 15px;
-        color: var(--sun);
-      }
-      .readout p {
-        color: #dbe2ed;
-        font-size: 15px;
-      }
-      .desk {
-        border-left: 1px solid var(--line);
+      .ribbon .aside {
         display: flex;
-        flex-direction: column;
+        gap: 7px;
+        align-items: center;
+      }
+      .pip {
+        background: var(--mint);
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+      .dialogue {
+        padding: 16px 22px;
+        gap: 16px;
+        background: #1e2b42;
+        border-top: 2px solid #516382;
+        min-height: 108px;
+        align-items: center;
+      }
+      .avatar {
+        background: #344562;
+        flex: none;
+        border-radius: 9px;
+        border: 1px solid #667593;
+        width: 60px;
+        height: 60px;
+      }
+      .words {
         min-width: 0;
-      }
-      .mast {
-        padding: 16px clamp(16px, 1.65vw, 26px);
-        font-weight: 700;
-        font-size: 15px;
-        border-bottom: 1px solid var(--line);
-      }
-      #count {
-        font:
-          600 14px ui-monospace,
-          monospace;
-        color: var(--ink);
-      }
-      .tabs {
-        padding: 15px clamp(16px, 1.65vw, 26px) 0;
-        gap: 6px;
-      }
-      .tabs span {
         flex: 1;
-        border-top: 4px solid #344560;
-        padding: 7px 0 0;
-        font-weight: 600;
+      }
+      .line {
+        gap: 12px;
+        align-items: baseline;
+      }
+      .line strong {
+        font-size: 15px;
+        color: var(--gold);
+      }
+      .line small {
+        color: var(--soft);
+        font-size: 13px;
+      }
+      #speech {
+        font-size: clamp(15px, 1.3vw, 18px);
+        line-height: 1.45;
+        margin-top: 4px;
+        text-wrap: pretty;
+      }
+      #next {
+        color: var(--mint);
         font-size: 14px;
-        color: var(--muted);
+        margin-top: 5px;
+      }
+      #replay {
         display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: center;
+        gap: 7px;
+        color: var(--soft);
+        min-height: 44px;
+        white-space: nowrap;
+        font-size: 14px;
+        padding: 4px;
       }
-      .tabs .current {
-        border-color: var(--ink);
-        color: var(--ink);
+      #replay:hover {
+        color: var(--gold);
       }
-      .tabs .past {
-        border-color: #71d6bb;
-        color: #92d4c6;
+      .credits {
+        width: min(100%, calc((100svh - 182px) * 1.554), 1250px);
+        min-width: min(100%, 690px);
+        gap: 8px;
+        font-size: 13px;
+        color: #aebdd6;
+        padding-top: 13px;
       }
-      .tabs svg {
-        width: 14px;
-        height: 14px;
+      .credits span:last-child {
+        text-align: right;
       }
-      .content {
+      .credits b {
+        color: var(--ivory);
+        font-weight: 600;
+      }
+      .short {
+        display: none;
+      }
+      @keyframes prompt {
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.95);
+        }
+      }
+      #pcWindow {
+        color: #eef4ff;
+        padding: 0;
+        background: #101a2d;
+        width: min(96vw, 1090px);
+        max-width: none;
+        max-height: 94dvh;
+        overflow: auto;
+        border: 2px solid #718198;
+        border-radius: 13px;
+        box-shadow: 0 26px 100px #030613b8;
+        overscroll-behavior: contain;
+      }
+      #pcWindow[open] {
+        animation: enter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #pcWindow::backdrop {
+        background: #070d1ec9;
+      }
+      .top {
+        background: #263653;
+        color: #e7f1fa;
+        gap: 10px;
+        padding: 5px 16px;
+        min-height: 49px;
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        border-bottom: 1px solid #425774;
+      }
+      .top strong {
+        font-weight: 660;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .top small {
+        font-size: 13px;
+        color: var(--soft);
+      }
+      .top svg {
+        color: var(--mint);
+      }
+      #exit {
+        color: #e7efff;
+        display: flex;
+        align-items: center;
+        min-height: 42px;
+        gap: 8px;
+        font-size: 14px;
+      }
+      #exit:hover {
+        color: var(--gold);
+      }
+      #exit svg {
+        color: inherit;
+      }
+      .desktop {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+      }
+      .officeWrap {
         display: flex;
         flex-direction: column;
         justify-content: center;
-        flex: 1;
-        padding: clamp(16px, 1.65vw, 26px);
-        gap: 16px;
+        background: #15223b;
+        min-width: 0;
       }
-      .worker {
-        gap: 11px;
+      .officeFrame {
+        position: relative;
+        isolation: isolate;
       }
-      .worker canvas {
-        width: 50px;
-        height: 50px;
-        flex: none;
-        border: 1px solid #42526b;
-        border-radius: 9px;
-        background: #24324b;
+      #office {
+        opacity: 1;
       }
-      .worker b {
-        color: var(--ink);
-        font-size: 19px;
+      .staffPin {
+        width: 11%;
+        height: 20%;
+        border-radius: 50%;
       }
-      .worker small {
-        display: block;
-        color: #bccae1;
-        font-size: 14px;
+      .staffPin:hover {
+        outline: 2px dashed var(--mint);
       }
-      .content h2 {
-        font-size: clamp(23px, 2vw, 30px);
-        font-weight: 740;
-        line-height: 1.17;
-        letter-spacing: -0.025em;
-        text-wrap: balance;
-        color: var(--milk);
+      .status {
+        padding: 13px 17px;
+        gap: 12px;
+        min-height: 85px;
+        background: #17253d;
+        border-top: 1px solid #435579;
       }
-      .content p {
-        font-size: 16px;
-        color: #e2e7f2;
-      }
-      .primary {
-        background: var(--sun);
-        color: #232234;
-        border-color: #ffdb8b;
-        min-height: 51px;
-        border-bottom: 4px solid #c38b43;
-        width: 100%;
-        font-size: 16px;
-      }
-      .primary:hover {
-        background: #ffe5a4;
-      }
-      .record {
-        gap: 10px;
-        padding: 6px 0;
-        font-size: 14px;
-        color: var(--muted);
-      }
-      .record b {
-        color: var(--milk);
-        text-align: right;
-        font:
-          700 14px/1.45 ui-monospace,
-          monospace;
-      }
-      .record + .record {
-        border-top: 1px dashed #38485f;
-      }
-      #evidence {
-        background: #101a2a;
-        padding: 6px 13px;
+      .status canvas {
+        width: 46px;
+        height: 46px;
+        border: 1px solid #435579;
         border-radius: 8px;
       }
-      #actions {
-        display: grid;
-        gap: 8px;
+      .status b {
+        color: var(--mint);
+        display: block;
       }
-      .answer {
-        text-align: left;
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        font-size: 15px;
-        line-height: 1.32;
-        padding: 10px 12px;
-        font-weight: 550;
-      }
-      .answer span {
-        color: var(--ink);
-        font:
-          700 14px ui-monospace,
-          monospace;
-      }
-      .answer[data-bad] {
-        background: #412c35;
-        border-color: #b47578;
-      }
-      .answer[data-bad] span {
-        color: #ffb29e;
-      }
-      #feedback {
-        color: #ffd1af;
-        font-size: 15px;
-      }
-      #feedback:empty {
-        display: none;
-      }
-      .controls {
-        gap: 7px;
-        flex-wrap: wrap;
-      }
-      .controls button {
-        padding: 9px 11px;
+      .status p {
+        line-height: 1.4;
         font-size: 14px;
+      }
+      .work {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+        padding: clamp(17px, 2vw, 27px);
+        border-left: 1px solid #3a4967;
+      }
+      .work h2 {
+        font-size: clamp(23px, 2vw, 29px);
+        line-height: 1.18;
+        letter-spacing: -0.024em;
+        color: var(--ivory);
+        text-wrap: balance;
+      }
+      .work p {
+        font-size: 15px;
+        color: #dce7f9;
+      }
+      .work small,
+      .note {
+        font-size: 13px;
+        color: #bac7df;
+      }
+      .work .customer {
+        font-weight: 620;
+        color: var(--gold);
+      }
+      #app {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 13px;
+        align-items: center;
+        text-align: left;
+        padding: 14px;
+        background: #203451;
+        border: 1px solid #496580;
+        border-radius: 8px;
+      }
+      .appIcon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        background: #76efcf;
+        border-radius: 11px;
+        color: #16263d;
+      }
+      .appIcon svg {
+        width: 36px;
+        height: 36px;
+        stroke-width: 1.6;
+      }
+      #app:hover {
+        background: #304762;
+      }
+      #app b {
+        display: block;
+        font-size: 18px;
+        color: var(--mint);
+      }
+      form {
+        display: grid;
+        gap: 9px;
+      }
+      label {
+        color: var(--mint);
+        font-weight: 650;
+        font-size: 15px;
+      }
+      #command {
+        width: 100%;
+        min-width: 0;
+        background: #0d1524;
+        border: 1px solid #6987a6;
+        border-radius: 6px;
+        padding: 13px;
+        font-size: 16px;
+      }
+      #command::placeholder {
+        color: #abbad0;
+      }
+      #advice {
+        font-size: 14px;
+        color: var(--gold);
+      }
+      .sample {
+        display: block;
+        min-height: 43px;
+        text-align: left;
+        color: #c7daf2;
+        text-decoration: underline;
+        text-decoration-color: #7098bb;
+        text-underline-offset: 4px;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .sample:hover {
+        color: var(--mint);
+      }
+      .work #evidence {
+        border-top: 1px solid #364460;
+        padding-top: 12px;
+        font-size: 14px;
+        color: #d8e6fa;
+      }
+      .work .clientText {
+        padding: 0;
+      }
+      .staff {
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid #384867;
+      }
+      .staff canvas {
+        width: 36px;
+        height: 36px;
+      }
+      .staff span {
         flex: 1;
+        font-size: 14px;
+      }
+      .staff strong {
+        font-size: 15px;
+      }
+      .staff.current {
+        color: var(--mint);
+      }
+      .progress {
+        gap: 4px;
+      }
+      .progress i {
+        flex: 1;
+        height: 4px;
+        background: #394760;
+      }
+      .progress i.done {
+        background: #75e6c6;
+      }
+      .progress i.live {
+        background: var(--gold);
+      }
+      .ticket {
+        background: #e8e5d9;
+        color: #132137;
+        text-align: left;
+        width: 100%;
+        border-radius: 7px;
+        border: 2px solid transparent;
+        padding: 10px 12px;
+        cursor: grab;
+        gap: 9px;
+        min-height: 56px;
+        touch-action: none;
+        user-select: none;
+      }
+      .ticket strong,
+      .ticket small {
+        display: block;
+      }
+      .ticket small {
+        color: #394963;
+        font-size: 13px;
+      }
+      .ticket:hover,
+      .ticket[aria-pressed='true'] {
+        background: #cbf4e7;
+        border-color: var(--mint);
+      }
+      .ticket[aria-pressed='true'] {
+        outline: 2px solid var(--mint);
+        outline-offset: 2px;
+      }
+      .ticket .route {
+        font: 700 14px var(--mono);
+        margin-left: auto;
         white-space: nowrap;
       }
-      .controls button:last-child {
-        flex-basis: 100%;
+      .ticket:focus-visible {
+        outline: 3px solid var(--gold);
       }
-      .measure {
-        gap: 5px;
+      #parcel {
+        position: fixed;
+        pointer-events: none;
+        z-index: 10;
+        opacity: 0.91;
+        max-width: 270px;
+        transform: translate(-50%, -50%) rotate(-4deg);
       }
-      .measure i {
-        height: 4px;
+      .deliver {
+        gap: 12px;
+        justify-content: space-between;
+      }
+      .deliver button {
+        min-height: 50px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.25;
+        padding: 6px 8px;
+      }
+      #returnWork {
+        color: #c9d4eb;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #destination {
         flex: 1;
-        background: #3b4b63;
-      }
-      .measure i.on {
-        background: var(--ink);
-      }
-      .meta {
-        padding: 15px 1px 0;
-        font-size: 13px;
-        color: #a7b7ce;
+        display: flex;
+        align-items: center;
         gap: 10px;
+        justify-content: center;
+        border: 1px dashed #79dfca;
+        background: #152e38;
+        color: var(--mint);
+        border-radius: 8px;
+        font-weight: 650;
       }
-      .meta span:last-child {
-        text-align: right;
+      #destination svg {
+        width: 29px;
+        height: 29px;
       }
-      .meta strong {
-        color: #efdbac;
+      #destination.loaded,
+      #destination:hover {
+        color: #111d2b;
+        background: var(--mint);
       }
-      .content .quote {
-        border-top: 1px solid #43536a;
-        padding-top: 15px;
-        color: var(--sun);
-        font-size: 18px;
+      #notice {
+        color: #ffe1a1;
+        font-size: 14px;
       }
-      #panel.play {
-        gap: 13px;
+      #notice:empty {
+        display: none;
       }
-      #panel.play h2 {
-        font-size: 23px;
+      #notice:focus {
+        outline: 0;
       }
-      @media (min-width: 941px) and (max-height: 790px) {
-        main {
-          padding-top: 12px;
-        }
-        header {
-          margin-bottom: 12px;
-        }
-        .mast {
-          padding-block: 13px;
-        }
-        .tabs {
-          padding-top: 12px;
-        }
-        .content {
-          gap: 13px;
-          padding-block: 15px;
-        }
-        #office {
-          max-height: 70vh;
-        }
-        .readout {
-          min-height: 75px;
-          padding-block: 10px;
-        }
-        .meta {
-          padding-top: 10px;
-        }
-        .content .worker canvas {
-          width: 42px;
-          height: 42px;
-        }
+      .sr {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        white-space: nowrap;
       }
-      @media (max-width: 940px) {
-        main {
-          width: min(96%, 740px);
-        }
-        .game {
-          grid-template-columns: 1fr;
-        }
-        .desk {
-          border-left: 0;
-          border-top: 1px solid var(--line);
-        }
-        .mast {
-          padding: 12px 16px;
-        }
-        .content {
-          padding: 16px;
-          gap: 12px;
-        }
-        .tabs {
-          padding-top: 12px;
-        }
-        .tabs span {
-          font-size: 13px;
-        }
-        .readout {
-          min-height: 70px;
-          padding: 11px 16px;
-        }
-        .readout canvas {
-          width: 42px;
-          height: 42px;
-        }
-        .readout p {
-          font-size: 14px;
-        }
-        .worker canvas {
-          width: 42px;
-          height: 42px;
-        }
-        #office {
-          max-height: unset;
-        }
-        .controls button:last-child {
-          flex-basis: auto;
-        }
-        .meta {
-          padding-bottom: 10px;
-        }
-        .meta span:last-child {
-          max-width: 47%;
-        }
-      }
-      @media (max-width: 600px) {
+      @media (max-width: 840px) {
         main {
           padding: 10px 0;
+        }
+        .stage,
+        .credits {
           width: 100%;
+          min-width: 0;
         }
-        header,
-        .meta {
-          padding-inline: 14px;
-        }
-        .shift > span {
-          display: none;
-        }
-        .shift {
-          font-size: 13px;
-          gap: 10px;
-        }
-        .time {
-          font-size: 14px;
-          padding-left: 10px;
-        }
-        header {
-          margin: 0 0 10px;
-        }
-        #logo {
-          width: 140px;
-        }
-        .game {
+        .stage {
           border-radius: 0;
-          border-inline: none;
         }
-        .tag {
-          top: 7px;
-          left: 8px;
-          padding: 4px 7px;
-          font-size: 11px;
+        .hud {
+          padding: 12px;
         }
-        .zoom {
-          right: 6px;
-          top: 6px;
-          gap: 4px;
+        .credits {
+          padding: 12px 15px 0;
         }
-        .zoom button {
-          min-width: 34px;
-          min-height: 34px;
-          padding: 6px;
+        .desktop {
+          display: flex;
+          flex-direction: column;
         }
-        .zoom svg {
-          width: 17px;
-          height: 17px;
+        .work {
+          border: none;
+          padding: 17px;
+          gap: 12px;
         }
-        .mast {
-          padding: 9px 15px;
+        .officeWrap {
+          display: block;
         }
-        .tabs {
-          padding: 10px 15px 0;
+        .officeFrame {
+          max-width: 565px;
+          margin: auto;
         }
-        .tabs span {
-          padding-top: 3px;
+        .status {
+          padding: 10px 15px;
+          min-height: 64px;
         }
-        .readout {
-          padding: 8px 13px;
-          gap: 11px;
+        .status canvas {
+          width: 39px;
+          height: 39px;
         }
-        .readout strong {
+        .status p,
+        .status b {
           font-size: 14px;
         }
-        .readout p {
-          font-size: 14px;
-        }
-        .content {
-          padding: 12px 15px 16px;
-          gap: 11px;
-        }
-        .content h2,
-        #panel.play h2 {
-          font-size: 21px;
-        }
-        .content p {
-          font-size: 15px;
-        }
-        .content .worker {
+        .top small {
           display: none;
         }
-        .meta {
+        .top {
+          padding: 3px 13px;
+        }
+        .dialogue {
+          gap: 11px;
+          padding: 13px 16px;
+        }
+        .avatar {
+          width: 46px;
+          height: 46px;
+        }
+        .credits,
+        .ribbon {
           font-size: 12px;
         }
-        .answer {
+        .ribbon {
+          padding: 14px 12px 7px;
+        }
+        .line small {
+          font-size: 12px;
+        }
+        #pcWindow {
+          width: min(96vw, 620px);
+        }
+        #pcWindow[data-screen='mail'] .officeFrame,
+        #pcWindow[data-screen='compose'] .officeFrame {
+          max-width: 360px;
+        }
+        .work h2 {
+          font-size: 22px;
+        }
+      }
+      @media (max-width: 560px) {
+        .wide {
+          display: none;
+        }
+        .short {
+          display: inline;
+        }
+        .world {
+          margin-top: 62px;
+        }
+        .stage {
+          background: #182343;
+        }
+        .hud {
+          padding: 13px 14px 3px;
+          align-items: center;
+          background: #182343;
+        }
+        .hud h1 canvas {
+          width: 145px;
+        }
+        .edition {
+          margin-top: 3px;
+          font-size: 12px;
+        }
+        .weather {
+          margin-top: 2px;
+          font-size: 12px;
+        }
+        .ribbon {
+          position: static;
+          background: #152137;
+          padding: 9px 14px;
+          font-size: 12px;
+          flex-wrap: wrap;
+        }
+        .dialogue {
+          align-items: flex-start;
+          flex-wrap: wrap;
+          min-height: 145px;
+          padding: 16px 14px;
+        }
+        .words {
+          flex-basis: calc(100% - 65px);
+        }
+        .avatar {
+          width: 42px;
+          height: 42px;
+        }
+        .line {
+          flex-wrap: wrap;
+          gap: 0 5px;
+        }
+        .line strong {
           font-size: 14px;
         }
-        .controls {
-          gap: 5px;
+        #speech {
+          font-size: 15px;
         }
-        .controls button {
+        .credits {
+          font-size: 12px;
+        }
+        .credits span:last-child {
+          max-width: 50%;
+        }
+        #replay {
+          padding: 0;
+          margin-left: 52px;
+          min-height: 34px;
+        }
+        .target span {
+          font-size: 11px;
+          padding: 3px 6px;
+        }
+        .target {
+          border-radius: 50%;
+        }
+        #pcWindow {
+          width: 100%;
+          max-height: 100dvh;
+          border-width: 1px;
+          border-radius: 8px;
+        }
+        .staff {
+          padding: 5px 0;
+        }
+        .work {
+          padding: 14px;
+          gap: 10px;
+        }
+        .work p {
+          font-size: 14px;
+        }
+        .top strong {
+          font-size: 15px;
+        }
+        .top {
+          min-height: 44px;
+        }
+        .ticket {
+          padding: 8px 9px;
+          font-size: 14px;
+        }
+        .ticket small {
+          font-size: 12px;
+        }
+        .ticket .route {
+          font-size: 12px;
+        }
+        #pcWindow[data-screen='review'] .officeFrame {
+          max-width: 310px;
+        }
+        .deliver {
+          gap: 8px;
+        }
+        #returnWork {
           font-size: 13px;
-          padding: 8px 7px;
         }
-        .record {
-          padding-block: 4px;
+        #destination {
+          font-size: 14px;
         }
-        .primary {
-          min-height: 47px;
+        .top #exit {
+          font-size: 13px;
         }
-        .readout canvas {
-          width: 38px;
-          height: 38px;
+        .status {
+          gap: 10px;
         }
+        #command {
+          scroll-margin-bottom: 20px;
+        }
+      }
+      @media (max-height: 540px) and (min-width: 561px) {
+        main {
+          display: block;
+          margin: auto;
+          max-width: 680px;
+        }
+        .stage,
+        .credits {
+          min-width: 0;
+          width: 100%;
+        }
+        .world {
+          width: 80%;
+          margin: auto;
+        }
+        .desktop {
+          grid-template-columns: 1fr 1fr;
+          display: grid;
+        }
+        .officeWrap {
+          position: sticky;
+          top: 50px;
+          align-self: start;
+        }
+        .work {
+          gap: 8px;
+        }
+        .top {
+          position: relative;
+        }
+        .dialogue {
+          padding: 8px 12px;
+          min-height: 74px;
+        }
+        .hud {
+          padding: 6px;
+        }
+        .edition {
+          display: none;
+        }
+      }
+      .target.goal span { pointer-events: auto; }
+      .target.goal { z-index: 3; }
+      @media (max-width: 560px) {
+        .target.goal span { left: 28%; }
+        .target.goal span:after { left: 6px; }
+      }
+      @media (max-width: 560px) and (max-height: 750px) {
+        #pcWindow[data-screen='review'] .officeFrame { max-width: 205px; }
+        #pcWindow[data-screen='review'] .work { gap: 8px; }
+      }
+      @media (max-height: 540px) and (min-width: 561px) {
+        main { display: block; padding-top: 0; }
+        .world { width: min(77%, 77svh); }
       }
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
+          animation: none !important;
+          scroll-behavior: auto !important;
         }
       }
     </style>
   </head>
   <body>
     <main>
-      <header>
-        <h1><canvas id="logo" width="100" height="22" role="img" aria-label="Trạm Số 0">Trạm Số 0</canvas></h1>
-        <div class="shift">
-          <span>Trung tâm điều phối</span><strong><i class="signal"></i><span id="shift">Ca đêm</span></strong
-          ><time id="clock" class="time">05:12</time>
+      <article class="stage" aria-label="Căn hộ của KEZ">
+        <div class="world" id="floor">
+          <canvas
+            id="room"
+            width="460"
+            height="296"
+            role="img"
+            aria-label="Căn hộ pixel nhìn chéo từ trên cao. Điện thoại ở sofa bên trái. Máy tính ở bàn bên phải. Ngoài phố, em nhỏ mặc áo vàng đứng đợi xe."
+          ></canvas>
         </div>
+        <header class="hud">
+          <div>
+            <h1><canvas id="logo" role="img" aria-label="Trạm Số 0">Trạm Số 0</canvas></h1>
+            <div class="edition">Lần tôi cười nhầm</div>
+          </div>
+          <div>
+            <div class="time" id="time">05:12</div>
+            <div class="weather">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 15a4 4 0 0 1 0-8 6 6 0 0 1 12-1 4.6 4.6 0 0 1 2 9M8 15l-2 4m7-4-2 5m7-5-2 4" /></svg
+              ><span id="weather">Mưa sớm</span>
+            </div>
+          </div>
+        </header>
+        <div class="ribbon">
+          <span class="aside"><i class="pip"></i><b id="state">Có tin nhắn</b></span
+          ><span class="wide">Chạm đồ vật hoặc di chuyển bằng WASD · E để tương tác</span
+          ><span class="short">Chạm sàn để đi</span>
+        </div>
+        <div class="dialogue">
+          <canvas id="portrait" width="32" height="32" class="avatar" aria-hidden="true"></canvas>
+          <div class="words" role="status">
+            <div class="line">
+              <strong id="who">KEZ · Kỹ sư AI</strong><small id="number">Ca 01 / 03</small>
+            </div>
+            <p id="speech"></p>
+            <p id="next"></p>
+          </div>
+          <button id="replay" hidden>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>Chơi lại
+          </button>
+        </div>
+      </article>
+      <footer class="credits">
+        <span><b>Ca Trực</b> · Căn hộ 07</span><span>Game mô phỏng · Dữ liệu mẫu</span>
+      </footer>
+    </main>
+    <dialog id="pcWindow" aria-labelledby="osTitle">
+      <header class="top">
+        <strong id="osTitle"
+          ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h18v13H3zM12 17v3m-4 0h8M6 8l3 2-3 2m6 0h4" /></svg
+          >Máy của KEZ</strong
+        ><small id="osStatus">Hộp thư khách hàng</small
+        ><button id="exit">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M10 4H4v16h6m4-13 5 5-5 5M8 12h11" /></svg>Rời bàn
+        </button>
       </header>
-      <div class="game">
-        <section class="map" aria-label="Văn phòng 3D">
-          <div class="scene">
+      <div class="desktop">
+        <div class="officeWrap">
+          <div class="officeFrame" id="officeFrame">
             <canvas
               id="office"
               width="460"
               height="296"
               role="img"
-              aria-label="Văn phòng pixel. Dò ở kho bên trái, Vá đứng cạnh van giữa phòng, Gác ở phòng kiểm thử bên phải. Ngoài phố có một em nhỏ đang chờ xe."
+              aria-label="Ba nhân viên pixel ở kho dữ liệu, đường ống và cụm kiểm thử. Chọn nhân viên để đọc nhật ký."
             ></canvas>
-            <div class="tag"><i class="dot"></i><span id="tag">Chờ lệnh của KEZ</span></div>
-            <div class="zoom">
-              <button id="zoomIn" aria-label="Phóng to văn phòng" title="Phóng to">
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></button
-              ><button id="zoomOut" aria-label="Thu nhỏ văn phòng" title="Thu nhỏ">
-                <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button
-              ><button id="reset" aria-label="Xem toàn cảnh" title="Xem toàn cảnh">
-                <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
-              </button>
+          </div>
+          <div class="status">
+            <canvas id="badge" width="32" height="32" aria-hidden="true"></canvas>
+            <div role="status">
+              <b id="agentName"></b>
+              <p id="agentLine"></p>
             </div>
           </div>
-          <div class="readout" role="status">
-            <canvas id="portrait" width="32" height="32" aria-hidden="true"></canvas>
-            <div>
-              <strong id="speaker">KEZ · AI Data Engineer</strong>
-              <p id="activity"></p>
-            </div>
-          </div>
-        </section>
-        <section class="desk" aria-label="Bàn điều phối">
-          <div class="mast"><span id="mission">Khôi phục trạm xe buýt</span><span id="count"></span></div>
-          <div class="tabs" id="tabs"></div>
-          <div class="content" id="panel"></div>
-        </section>
+        </div>
+        <section id="work" class="work"></section>
       </div>
-      <footer class="meta">
-        <span><strong>Trạm Số 0</strong> · Một ca trực của KEZ</span
-        ><span>Game mô phỏng · Dữ liệu minh họa</span>
-      </footer>
-      <noscript>Vui lòng bật JavaScript để điều khiển các nhân viên trong văn phòng.</noscript>
-    </main>
+    </dialog>
     <script>
       'use strict';
       const $ = (id) => document.getElementById(id),
@@ -768,8 +1163,8 @@
           r(x + a, y - b, w, h, col);
         }
         if (i === 3) {
-          f(-5, 6, 4, 6, ink);
-          f(2, 6, 4, 6, ink);
+          f(-5, 6, 4, step ? 4 : 6, ink);
+          f(2, 6, 4, step ? 7 : 5, ink);
           f(-7, 14, 14, 11, ink);
           f(-5, 12, 10, 8, '#eb9450');
           f(-4, 12, 7, 6, gold);
@@ -784,7 +1179,7 @@
           f(2, 19, 2, blink ? 1 : 4, mint);
           f(-1, 27, 2, 3, ink);
           f(-2, 29, 4, 3, orange);
-          f(-9, 10, 3, 5, gold);
+          f(-9, work ? 14 : 10, 3, 5, gold);
           f(7, 10, 3, 5, gold);
           return;
         }
@@ -854,7 +1249,7 @@
       const layer = document.createElement('canvas');
       layer.width = 460;
       layer.height = 296;
-      function skyline() {
+      function skyline(home = false) {
         let seed = 181;
         const random = (n) => {
           seed = (seed * 16807) % 2147483647;
@@ -903,28 +1298,32 @@
         line(P(235, -20, -8), P(235, 192, -8), '#74818d', 2);
         box(-2, 0, -20, 202, 172, 12, '#324868', '#131d32', '#1e2c46');
         box(-1, 0, -8, 200, 170, 7, '#4f6282', '#304361', '#3b4b69');
-        for (let x = 0; x < 196; x += 14)
-          for (let y = 0; y < 168; y += 14)
-            plane(
-              x,
-              y,
-              0,
-              14,
-              14,
-              x < 76
-                ? y > 90
-                  ? '#605581'
-                  : '#695c88'
-                : x > 132
-                  ? y < 112
-                    ? '#4b6d69'
-                    : '#526581'
-                  : y < 107
-                    ? '#996d53'
-                    : '#546785',
-            );
-        for (let x = 0; x <= 196; x += 14) line(P(x, 0), P(x, 168), '#1a263e28');
-        for (let y = 0; y <= 168; y += 14) line(P(0, y), P(196, y), '#1a263e28');
+        if (home) {
+          wood();
+        } else {
+          for (let x = 0; x < 196; x += 14)
+            for (let y = 0; y < 168; y += 14)
+              plane(
+                x,
+                y,
+                0,
+                14,
+                14,
+                x < 76
+                  ? y > 90
+                    ? '#605581'
+                    : '#695c88'
+                  : x > 132
+                    ? y < 112
+                      ? '#4b6d69'
+                      : '#526581'
+                    : y < 107
+                      ? '#996d53'
+                      : '#546785',
+              );
+          for (let x = 0; x <= 196; x += 14) line(P(x, 0), P(x, 168), '#1a263e28');
+          for (let y = 0; y <= 168; y += 14) line(P(0, y), P(196, y), '#1a263e28');
+        }
         box(-5, -6, 0, 6, 175, 63, '#8999ad', '#334660', '#354968');
         box(0, -6, 0, 198, 6, 63, '#8999ad', '#485b76', '#2a3959');
         for (let d of [-1, 1]) {
@@ -957,88 +1356,92 @@
         box(-4, -6, 62, 203, 7, 2, '#bac2cc', '#758297', '#394561');
         box(-5, 165, 0, 7, 5, 63, '#a4bbca', '#233654', '#4b627d');
         box(193, -5, 0, 6, 6, 63, '#adc7d5', '#39506c', '#233654');
-        for (let [u, v, w, d, c] of [
-          [17, 101, 58, 47, '#536e7e'],
-          [54, 10, 69, 50, '#8c7270'],
-          [137, 49, 50, 60, '#656487'],
-          [92, 115, 71, 39, '#52617a'],
-        ]) {
-          plane(u, v, 1, w, d, '#42536e');
-          plane(u + 2, v + 2, 1, w - 4, d - 4, c);
+        if (home) {
+          decor();
+        } else {
+          for (let [u, v, w, d, c] of [
+            [17, 101, 58, 47, '#536e7e'],
+            [54, 10, 69, 50, '#8c7270'],
+            [137, 49, 50, 60, '#656487'],
+            [92, 115, 71, 39, '#52617a'],
+          ]) {
+            plane(u, v, 1, w, d, '#42536e');
+            plane(u + 2, v + 2, 1, w - 4, d - 4, c);
+          }
+          // Low partitions leave a clear walking lane to each machine.
+          for (let [x, y, w, d] of [
+            [72, 1, 4, 36],
+            [72, 42, 4, 17],
+            [72, 113, 4, 48],
+            [131, 1, 4, 22],
+            [131, 48, 4, 27],
+            [131, 101, 4, 64],
+            [1, 99, 28, 4],
+            [132, 108, 28, 4],
+            [178, 108, 18, 4],
+            [79, 110, 14, 4],
+          ]) {
+            box(x, y, 0, w, d, 15, '#a6a3ae', '#37344c', '#293248');
+            box(x, y, 14, w, d, 3, '#8a94a8', '#515d77', '#475369');
+          }
+          for (let [x, y, style] of [
+            [152, 16, 1],
+            [173, 16, 1],
+            [10, 49, 0],
+            [10, 71, 0],
+            [10, 93, 0],
+          ])
+            rack(x, y, style);
+          plant(14, 19);
+          plant(53, 24);
+          plant(186, 99);
+          plant(12, 149);
+          plant(129, 14);
+          plant(184, 148);
+          plant(58, 154);
+          for (let [x, y, dx, dy] of [
+            [23, 81, 54, 81],
+            [54, 81, 80, 94],
+            [80, 94, 122, 94],
+            [122, 94, 122, 31],
+            [122, 31, 156, 31],
+          ]) {
+            let a = P(x, y, 3),
+              b = P(dx, dy, 3);
+            line(a, b, dark, 6);
+            line(a, b, '#35506c', 5);
+            line(a, b, '#94b7c3', 2);
+            line(a, b, '#c0dee1');
+          }
+          for (let [x, y] of [
+            [35, 81],
+            [51, 81],
+            [106, 94],
+            [122, 44],
+            [122, 64],
+            [122, 87],
+          ])
+            box(x, y, 1, 5, 6, 6, '#aec4cb', '#485978', '#38516d');
+          desk(25, 108, 0);
+          desk(63, 18, 1);
+          desk(152, 52, 2);
+          desk(103, 133, 3);
+          for (let [x, y] of [
+            [75, 91],
+            [86, 91],
+          ])
+            box(x, y, 1, 7, 11, 6, '#6a8596', '#324459', '#1e2d49');
+          box(77, 89, 4, 14, 13, 8, '#c08555', '#874741', '#683543');
+          box(82, 94, 12, 4, 4, 5, paper, '#d18b47', '#b36135');
+          let [xx, yy] = P(83, 95, 17);
+          r(xx - 8, yy - 3, 16, 6, '#582f32');
+          r(xx - 6, yy - 5, 12, 10, '#792f2d');
+          r(xx - 5, yy - 4, 10, 8, orange);
+          r(xx - 7, yy - 2, 14, 4, orange);
+          r(xx - 4, yy - 2, 8, 4, '#913e31');
+          for (let k = 0; k < 6; k++)
+            box(4 + k * 6, 165, -5, 4, 2, 2, k % 2 ? gold : '#435275', '#536b7e', '#47507c');
         }
-        // Low partitions leave a clear walking lane to each machine.
-        for (let [x, y, w, d] of [
-          [72, 1, 4, 36],
-          [72, 42, 4, 17],
-          [72, 113, 4, 48],
-          [131, 1, 4, 22],
-          [131, 48, 4, 27],
-          [131, 101, 4, 64],
-          [1, 99, 28, 4],
-          [132, 108, 28, 4],
-          [178, 108, 18, 4],
-          [79, 110, 14, 4],
-        ]) {
-          box(x, y, 0, w, d, 15, '#a6a3ae', '#37344c', '#293248');
-          box(x, y, 14, w, d, 3, '#8a94a8', '#515d77', '#475369');
-        }
-        for (let [x, y, style] of [
-          [152, 16, 1],
-          [173, 16, 1],
-          [10, 49, 0],
-          [10, 71, 0],
-          [10, 93, 0],
-        ])
-          rack(x, y, style);
-        plant(14, 19);
-        plant(53, 24);
-        plant(186, 99);
-        plant(12, 149);
-        plant(129, 14);
-        plant(184, 148);
-        plant(58, 154);
-        for (let [x, y, dx, dy] of [
-          [23, 81, 54, 81],
-          [54, 81, 80, 94],
-          [80, 94, 122, 94],
-          [122, 94, 122, 31],
-          [122, 31, 156, 31],
-        ]) {
-          let a = P(x, y, 3),
-            b = P(dx, dy, 3);
-          line(a, b, dark, 6);
-          line(a, b, '#35506c', 5);
-          line(a, b, '#94b7c3', 2);
-          line(a, b, '#c0dee1');
-        }
-        for (let [x, y] of [
-          [35, 81],
-          [51, 81],
-          [106, 94],
-          [122, 44],
-          [122, 64],
-          [122, 87],
-        ])
-          box(x, y, 1, 5, 6, 6, '#aec4cb', '#485978', '#38516d');
-        desk(25, 108, 0);
-        desk(63, 18, 1);
-        desk(152, 52, 2);
-        desk(103, 133, 3);
-        for (let [x, y] of [
-          [75, 91],
-          [86, 91],
-        ])
-          box(x, y, 1, 7, 11, 6, '#6a8596', '#324459', '#1e2d49');
-        box(77, 89, 4, 14, 13, 8, '#c08555', '#874741', '#683543');
-        box(82, 94, 12, 4, 4, 5, paper, '#d18b47', '#b36135');
-        let [xx, yy] = P(83, 95, 17);
-        r(xx - 8, yy - 3, 16, 6, '#582f32');
-        r(xx - 6, yy - 5, 12, 10, '#792f2d');
-        r(xx - 5, yy - 4, 10, 8, orange);
-        r(xx - 7, yy - 2, 14, 4, orange);
-        r(xx - 4, yy - 2, 8, 4, '#913e31');
-        for (let k = 0; k < 6; k++)
-          box(4 + k * 6, 165, -5, 4, 2, 2, k % 2 ? gold : '#435275', '#536b7e', '#47507c');
         let [a, b] = P(221, 81, -8);
         r(a - 1, b - 29, 3, 29, dark);
         r(a, b - 28, 1, 27, '#bcd0d4');
@@ -1154,273 +1557,6 @@
         }
       }
 
-      const source = Object.freeze([0, 7, 12, null]);
-      const old = source.filter(Boolean),
-        fixed = source.filter((id) => id !== null);
-      const positive = source.filter((id) => id > 0);
-      const list = (rows) => rows.map((id) => (id === null ? 'trống' : String(id))).join(' · ');
-      const valid = fixed.length === 3 && [0, 7, 12].every((id) => fixed.filter((v) => v === id).length === 1);
-      const jobs = [
-        {
-          role: 'Đối chiếu dữ liệu',
-          title: 'Một trạm biến mất',
-          intro:
-            'Xe buýt vừa chạy ngang em nhỏ áo vàng mà không dừng. Trên bản đồ của tài xế, trạm số 0 biến mất. Hãy giao Dò tìm nơi thất lạc bản ghi.',
-          quote: 'Tôi là KEZ. Các máy đều báo xanh, nhưng em nhỏ kia vẫn đang đợi dưới mưa.',
-          send: 'Giao Dò tìm dấu vết',
-          steps: [
-            'Dò nhận yêu cầu, đến kho dữ liệu bên trái.',
-            'Đang quét sổ gốc và đối chiếu đầu ra của đường ống.',
-            'Gửi KEZ ba bản ghi đối chiếu. Mã 0 có trong sổ gốc.',
-          ],
-          evidence: [
-            ['Sổ gốc', list(source)],
-            ['Sau bộ lọc', list(old)],
-            ['Bản đồ xe', list(old)],
-          ],
-          prompt: 'Mã 0 mất ở đâu?',
-          choices: ['Ngay tại sổ gốc', 'Khi đi qua bộ lọc', 'Khi xe tải bản đồ'],
-          good: 1,
-          feedback: [
-            'Sổ gốc vẫn có số 0. Ghi thêm sẽ tạo hai trạm trùng mã. Hãy xem bước kế tiếp.',
-            '',
-            'Xe đã nhận đủ 7 và 12. Tải lại vẫn thiếu 0 vì trước đó bộ lọc chỉ gửi hai mã.',
-          ],
-          report: 'Hãy tìm bước đầu tiên làm mất số 0. Ô “trống” là một bản ghi khác, chưa có mã.',
-        },
-        {
-          role: 'Kỹ thuật đường ống',
-          title: 'Số 0 có phải là trống?',
-          intro:
-            'Dò đã khoanh vùng lỗi ở bộ lọc. Giao Vá mở van kiểm tra và thử các quy tắc trên bản sao, không sửa sổ gốc.',
-          quote: 'Đúng rồi, dữ liệu mất ở bộ lọc. Tôi sẽ không điền bừa vào ô chưa có mã.',
-          send: 'Giao Vá kiểm tra van lọc',
-          steps: [
-            'Vá mang bộ dụng cụ tới van giữa phòng.',
-            'Thử đưa số 0 và ô trống qua van. Cả hai cùng bị chặn.',
-            'Vá trả kết quả thử van. Chờ KEZ chọn quy tắc mới.',
-          ],
-          evidence: [
-            ['Mã 0', 'Bị chặn'],
-            ['Mã 7 và 12', 'Đi qua'],
-            ['Ô trống', 'Bị chặn'],
-          ],
-          prompt: 'Chọn cách sửa van lọc',
-          choices: ['Tắt hẳn bộ lọc', 'Chỉ giữ các mã lớn hơn 0', 'Chỉ tách dòng thiếu mã'],
-          good: 2,
-          feedback: [
-            `Bản thử: ${list(source)}. Dòng trống cũng lọt qua, xe không thể xác định trạm đó.`,
-            `Bản thử: ${list(positive)}. Số 0 không lớn hơn 0 nên trạm vẫn mất.`,
-            '',
-          ],
-          report:
-            'Mã 0 thuộc một trạm có thật. Ô trống thì chưa rõ thuộc trạm nào. Quy tắc nào giữ đúng các trạm?',
-        },
-        {
-          role: 'Kiểm thử lộ trình',
-          title: 'Còn một bước trước khi gửi',
-          intro: `Vá đã sửa van trên bản thử. Mã ${list(fixed)} đi qua, dòng thiếu mã được giữ riêng. Giao Gác kiểm tra trước khi cập nhật xe.`,
-          quote: 'Van đã mở cho trạm số 0. Tôi cần chắc rằng không trạm nào bị lặp hay bỏ sót.',
-          send: 'Giao Gác kiểm thử',
-          steps: [
-            'Gác đến máy kiểm thử, nhận bản thử từ Vá.',
-            'So từng mã trạm với sổ gốc, kiểm tra trùng và thiếu.',
-            'Đã kiểm tra xong. Gửi báo cáo cho KEZ duyệt.',
-          ],
-          evidence: [
-            ['Bản thử', list(fixed)],
-            ['Trùng / thiếu', valid ? '0 / 0' : 'Có lỗi'],
-            ['Xe đang dùng', list(old)],
-          ],
-          prompt: 'Gửi gì cho tài xế?',
-          choices: [
-            'Cập nhật bản đồ và gửi lộ trình mới',
-            'Chỉ cập nhật bản đồ ở trung tâm',
-            'Gửi lại lộ trình cũ cho xe',
-          ],
-          good: 0,
-          feedback: [
-            '',
-            'Trung tâm đã thấy trạm, nhưng xe vẫn dùng lộ trình 7 · 12. Cần đồng bộ cho cả xe.',
-            'Lộ trình cũ không có mã 0. Xe sẽ lại chạy ngang em nhỏ.',
-          ],
-          report: 'Bản thử có đủ ba trạm, mỗi trạm đúng một lần. Xe vẫn đang dùng lộ trình cũ.',
-        },
-      ];
-      const panel = $('panel'),
-        unit = 1750;
-      let index = 0,
-        mode = 'ready',
-        elapsed = 0,
-        paused = false,
-        last = 0,
-        step = -1,
-        attempt = null,
-        zoom = 1,
-        clock = 0;
-      const button = (id, text, cls = '') => `<button id="${id}" class="${cls}">${text}</button>`;
-      function announce(i, msg) {
-        $('speaker').textContent = i === 3 ? 'KEZ · AI Data Engineer' : people[i].name + ' · ' + jobs[i].role;
-        $('speaker').style.color = people[i].c;
-        $('activity').textContent = msg;
-        portrait($('portrait'), i);
-      }
-      function focusOn(id) {
-        $(id).focus({ preventScroll: true });
-        let rect = $(id).getBoundingClientRect();
-        if (rect.bottom > innerHeight || rect.top < 0) $(id).scrollIntoView({ block: 'nearest' });
-      }
-      function status() {
-        let won = mode === 'won';
-        document.documentElement.style.setProperty('--ink', won ? mint : people[index].c);
-        $('count').textContent = won ? '3 / 3' : `${index + 1} / 3`;
-        $('tabs').innerHTML = jobs
-          .map(
-            (j, i) =>
-              `<span class="${i < index || won ? 'past' : i === index ? 'current' : ''}">${i < index || won ? '<svg viewBox="0 0 24 24" aria-label="Đã xong"><path d="M4 12l5 5 11-11"/></svg>' : ''}${people[i].name}</span>`,
-          )
-          .join('');
-        $('mission').textContent = won ? 'Đã khôi phục trạm 0' : 'Khôi phục trạm xe buýt';
-        $('clock').textContent = won ? '05:42' : ['05:12', '05:21', '05:34'][index];
-        $('shift').textContent = won ? 'Bình minh' : 'Ca đêm';
-        $('tag').textContent = {
-          ready: 'Chờ lệnh của KEZ',
-          running: people[index].name + ' đang làm việc',
-          choose: '1 việc chờ duyệt',
-          ending: 'Đang đón khách',
-          won: 'Đã đón khách',
-        }[mode];
-      }
-      function ready(first = false) {
-        mode = 'ready';
-        elapsed = 0;
-        step = -1;
-        attempt = null;
-        paused = false;
-        let j = jobs[index];
-        status();
-        panel.className = 'content';
-        panel.innerHTML = `<div class="worker"><canvas id="face" width="32" height="32" aria-hidden="true"></canvas><div><b>${people[index].name}</b><small>${j.role}</small></div></div><h2>${j.title}</h2><p>${j.intro}</p>${button('send', j.send, 'primary')}`;
-        portrait($('face'), index);
-        $('send').onclick = () => start(false);
-        announce(3, j.quote);
-        if (!first) focusOn('send');
-        draw();
-      }
-      function stage() {
-        let k = Math.min(2, Math.floor(elapsed / unit));
-        if (k === step) return;
-        step = k;
-        let ending = mode === 'ending';
-        let lines = ending
-          ? [
-              'Tôi đã gửi bản đồ mới. Xe đang quay lại trạm số 0.',
-              'Xe dừng hẳn, cửa mở. Em nhỏ áo vàng bước lên xe.',
-              'Đã đón khách. Xe tiếp tục hành trình.',
-            ]
-          : jobs[index].steps;
-        $('phase').textContent = ending
-          ? ['Đã gửi lộ trình', 'Mở cửa đón khách', 'Bình minh'][k]
-          : ['Nhận lệnh', 'Thao tác tại máy', 'Bàn giao kết quả'][k];
-        $('caption').textContent = lines[k];
-        announce(ending ? 3 : index, lines[k]);
-        panel.querySelectorAll('.measure i').forEach((e, i) => e.classList.toggle('on', i <= k));
-      }
-      function start(ending) {
-        mode = ending ? 'ending' : 'running';
-        step = -1;
-        elapsed = 0;
-        last = performance.now();
-        paused = false;
-        status();
-        if (ending) setZoom(1);
-        if (tiny.matches) {
-          finish();
-          return;
-        }
-        panel.className = 'content';
-        panel.innerHTML = `<h2 id="phase"></h2><div class="measure" aria-hidden="true"><i></i><i></i><i></i></div><p id="caption"></p><div class="controls">${button('pause', 'Tạm dừng')}${button('step', 'Từng bước')}${button('skip', ending ? 'Xem đoạn kết' : 'Xem kết quả ngay', 'primary')}</div>`;
-        function pause(b) {
-          paused = b;
-          $('pause').textContent = b ? 'Tiếp tục' : 'Tạm dừng';
-          $('tag').textContent = b
-            ? 'Tạm dừng'
-            : ending
-              ? 'Đang đón khách'
-              : people[index].name + ' đang làm việc';
-        }
-        $('pause').onclick = () => pause(!paused);
-        $('step').onclick = () => {
-          pause(true);
-          elapsed = (step + 1.55) * unit;
-          if (elapsed >= 3 * unit) finish();
-          else {
-            stage();
-            draw();
-          }
-        };
-        $('skip').onclick = finish;
-        stage();
-        draw();
-        focusOn('pause');
-      }
-      function finish() {
-        let end = mode === 'ending';
-        mode = end ? 'won' : 'choose';
-        elapsed = unit * 3;
-        paused = false;
-        step = -1;
-        status();
-        panel.className = end ? 'content' : 'content play';
-        if (end) {
-          panel.innerHTML = `<h2>Xe đã đón em rồi!</h2><p>Lộ trình trên xe đã có đủ trạm 0, 7 và 12. Qua cửa kính, một bàn tay nhỏ vẫy chào.</p><p class="quote">“Tôi muốn sống trong một thành phố nơi cả người đứng ở trạm số 0 cũng được tính đến.”</p>${button('again', 'Chơi lại', 'primary')}`;
-          announce(3, 'Em nhỏ đã lên xe. Ca trực của tôi kết thúc khi mặt trời vừa lên.');
-          $('again').onclick = () => {
-            index = 0;
-            clock = 0;
-            setZoom(1);
-            ready();
-          };
-          focusOn('again');
-        } else {
-          const j = jobs[index];
-          panel.innerHTML = `<h2>${j.prompt}</h2><div id="evidence">${j.evidence.map(([key, val]) => `<div class="record"><span>${key}</span><b>${val}</b></div>`).join('')}</div><div id="actions">${j.choices.map((text, i) => button('a' + i, `<span>${'ABC'[i]}</span>${text}`, 'answer')).join('')}</div><p id="feedback" role="status"></p>`;
-          announce(index, j.report);
-          j.choices.forEach((_, i) => ($('a' + i).onclick = () => choose(i)));
-          focusOn('a0');
-        }
-        draw();
-      }
-      function choose(i) {
-        if (mode !== 'choose') return;
-        let j = jobs[index];
-        if (i !== j.good) {
-          attempt = i;
-          $('a' + i).dataset.bad = '1';
-          $('feedback').textContent = j.feedback[i];
-          announce(index, j.feedback[i]);
-          $('tag').textContent = 'Thử lại · chưa áp dụng';
-          draw();
-          if ($('feedback').getBoundingClientRect().bottom > innerHeight)
-            $('feedback').scrollIntoView({ block: 'nearest' });
-          return;
-        }
-        attempt = null;
-        if (index < 2) {
-          index++;
-          ready();
-        } else if (valid) start(true);
-      }
-      function setZoom(value) {
-        zoom = Math.max(0.8, Math.min(1.6, Math.round(value * 10) / 10));
-        canvas.style.transform = `scale(${zoom})`;
-        $('zoomIn').disabled = zoom >= 1.6;
-        $('zoomOut').disabled = zoom <= 0.8;
-      }
-      $('zoomIn').onclick = () => setZoom(zoom + 0.2);
-      $('zoomOut').onclick = () => setZoom(zoom - 0.2);
-      $('reset').onclick = () => setZoom(1);
-
       const lerp = (a, b, t) => a.map((v, j) => v + (b[j] - v) * t);
       function marker(x, y, c, name, active) {
         g.font = 'bold 9px sans-serif';
@@ -1466,30 +1602,1106 @@
         r(x - 3, y, 4, 1, dark);
       }
 
-      function draw() {
-        let who = index,
-          running = mode === 'running',
-          ending = mode === 'ending',
-          won = mode === 'won',
-          s = running ? step : -1,
-          p = (elapsed / unit) % 1,
-          t = clock / 1000;
-        let agent = people[who],
-          color = agent.c,
-          beat = Math.floor(t * 6) % 2;
-        g.drawImage(layer, 0, 0);
-        if (won || ending) {
-          g.fillStyle = won ? 'rgba(255,194,116,.21)' : `rgba(255,194,116,${(elapsed / unit) * 0.07})`;
-          g.fillRect(0, 0, 460, 296);
-        } else {
-          for (let i = 0; i < 156; i++) {
-            let x = (i * 71 + Math.floor(i / 3) * 11) % 460,
-              y = (i * 41 + Math.floor(t * 47)) % 291;
-            if (y < Math.abs(x - 218) / 2 + 7 || x < 47 || x > 419 || y > 266 - Math.abs(x - 246) / 2)
-              line([x, y], [x - 1, y + 3], '#6983a0');
+      const room = $('room'),
+        rc = room.getContext('2d', { alpha: false }),
+        flat = document.createElement('canvas');
+      flat.width = 460;
+      flat.height = 296;
+      const pc = $('pcWindow'),
+        work = $('work'),
+        clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(v, hi));
+      const objects = [
+        ['phone', 'Điện thoại', [67, 139, 18], [76, 112]],
+        ['pc', 'Máy tính', [120, 12, 30], [120, 52]],
+        ['chair', 'Ghế làm việc', [120, 52, 12], [120, 52]],
+        ['bed', 'Giường', [30, 48, 13], [64, 56]],
+        ['window', 'Cửa sổ', [0, 80, 48], [28, 92]],
+        ['curtain', 'Rèm cửa', [0, 146, 40], [28, 116]],
+        ['lamp', 'Đèn bàn', [77, 12, 27], [80, 44]],
+        ['sofa', 'Sofa', [24, 140, 15], [36, 112]],
+        ['plant', 'Cây xanh', [12, 106, 18], [32, 104]],
+        ['fridge', 'Tủ lạnh', [181, 96, 23], [148, 96]],
+        ['coffee', 'Máy pha cà phê', [171, 143, 24], [140, 140]],
+        ['server', 'Máy chủ', [176, 16, 18], [172, 40]],
+      ].map(([id, name, pos, at]) => ({ id, name, pos, at }));
+      const hero = { x: 96, y: 92 },
+        keys = new Set(),
+        obstacles = [
+          [0, 19, 55, 82],
+          [0, 94, 21, 115],
+          [9, 124, 84, 161],
+          [66, 0, 154, 32],
+          [158, 1, 196, 30],
+          [160, 74, 196, 114],
+          [155, 121, 196, 164],
+          [2, 0, 44, 17],
+        ];
+      let homeState,
+        route = [],
+        pending = null,
+        pose = '',
+        clock = 0,
+        age = 0,
+        phase = 'ring',
+        mission = 0,
+        job = null,
+        seat = [120, 52],
+        sceneAt = 0,
+        look = 0,
+        focusTimer = 0,
+        jobStep = -1,
+        selected = -1,
+        lastFrame = 0,
+        chairRide = null,
+        seen = 0;
+      function canStand(x, y) {
+        return (
+          x >= 8 &&
+          x <= 188 &&
+          y >= 8 &&
+          y <= 160 &&
+          !obstacles.some(([l, t, r, b]) => x >= l - 4 && x <= r + 4 && y >= t - 4 && y <= b + 4)
+        );
+      }
+      function wood() {
+        const colors = ['#905a4c', '#935e52', '#9c6451', '#a56b53', '#925a4c'];
+        for (let y = 0; y < 168; y += 8) {
+          for (let x = 0; x < 196;) {
+            let w = Math.min(196 - x, x === 0 ? 18 + (y % 24) : 43);
+            plane(x, y, 0, w, 8, colors[(x + y) % 5]);
+            line(P(x, y), P(x + w, y), '#633f437d');
+            line(P(x, y), P(x, y + 8), '#68404566');
+            if (w >= 20) line(P(x + 4, y + 4), P(x + 15, y + 4), '#be796752');
+            x += w;
           }
         }
-        let done = who === 2 || (who === 1 && attempt === 0);
+        for (let [i, c] of ['#422f46', '#ecaa72', '#9c534a', '#d68a5f', '#754550', '#533953'].entries())
+          plane(56 + i * 2, 62 + i * 2, 1, 83 - i * 4, 77 - i * 4, c);
+        for (let x = 68; x < 132; x += 12)
+          for (let y = 73; y < 131; y += 12) {
+            plane(x, y, 1, 4, 4, '#b66c56');
+            plane(x + 1, y + 1, 1, 2, 2, '#f8bb7c');
+          }
+        for (let y = 64; y < 139; y += 4) for (let x of [52, 139]) line(P(x, y), P(x + 4, y), '#ecab76');
+      }
+      function decor() {
+        // Pine shelves and alternating book spines on the rear wall.
+        for (let u of [12, 43, 154]) {
+          box(u, 1, 30, 28, 6, 3, '#ffc681', '#a85e48', '#743d40');
+          for (let i = 0; i < 5; i++)
+            box(
+              u + 1 + i * 5,
+              1,
+              33,
+              4,
+              4,
+              7 + ((i + u) % 5),
+              ['#b9e5da', '#fbd398', '#bb8cae'][i % 3],
+              ['#568da0', '#ab634c', '#b97963', '#5c6a87', '#c47c57'][i],
+              dark,
+            );
+        }
+        box(4, 26, 0, 48, 55, 7, '#824e49', '#57374a', '#6c4446');
+        box(3, 24, 5, 5, 57, 18, '#cc8962', '#673c4a', '#944f4b');
+        box(7, 26, 7, 43, 53, 7, '#fae4bc', '#b88988', '#d0a093');
+        for (let y of [31, 54]) box(9, y, 14, 11, 19, 4, '#ffe9cc', '#d7afb1', '#cd9791');
+        box(24, 25, 13, 29, 55, 5, '#6a85aa', '#465482', '#40557a');
+        box(23, 25, 18, 5, 55, 1, '#a4bfd0', '#6a94a6', '#7597b4');
+        for (let u = 31; u < 51; u += 8) {
+          line(P(u, 26, 18), P(u, 79, 18), '#839ac2');
+          line(P(u, 80, 18), P(u, 80, 12), '#7794b6');
+        }
+        for (let d = 32; d < 80; d += 12) line(P(28, d, 18), P(52, d, 18), '#9ba9c2');
+        box(11, 126, 1, 42, 30, 9, '#406374', '#354761', '#273c56');
+        box(10, 126, 6, 6, 30, 15, '#86b5b5', '#537787', '#497188');
+        for (let y of [128, 141]) box(16, y, 9, 33, 13, 4, '#74a3a2', '#588687', '#466577');
+        for (let y of [124, 153]) box(10, y, 4, 43, 6, 14, '#638e98', '#486176', '#364859');
+        box(20, 132, 13, 11, 12, 8, '#ed915c', '#b56047', '#e17a50');
+        box(57, 128, 0, 24, 23, 12, '#784146', '#744542', '#54374a');
+        box(56, 127, 12, 26, 25, 3, '#f3bc78', '#ae694c', '#95543e');
+        box(71, 130, 15, 6, 8, 1, paper, '#ae7352', '#945840');
+        plant(12, 105);
+        plant(13, 11);
+        plant(146, 15);
+        // Desk with two displays, keyboard, lamp and a small server rack.
+        for (let i of [71, 144]) box(i, 6, 1, 5, 23, 13, '#b88567', '#683d41', '#4c3345');
+        box(69, 4, 14, 82, 26, 4, '#e9a969', '#9e5e49', '#78434a');
+        box(70, 25, 17, 80, 3, 1, '#ffca88', '#cb8351', '#9e6543');
+        for (let x of [90, 116]) {
+          box(x + 7, 9, 18, 7, 6, 6, '#677a9a', '#41445e', '#192637');
+          box(x, 9, 22, 24, 4, 17, '#8694a3', '#10182e', '#242843');
+          for (let j = 0; j < 4; j++)
+            line(
+              P(x + 2, 13, 36 - j * 3),
+              P(x + 11 + ((j * 5) % 10), 13, 36 - j * 3),
+              [mint, '#5c7da2', '#d9a7bd', '#639acd'][j],
+            );
+        }
+        box(104, 20, 18, 21, 6, 1, '#352f46', '#544054', '#453551');
+        for (let u = 106; u < 124; u += 3) line(P(u, 21, 19), P(u, 24, 19), '#8ca4ab');
+        box(132, 21, 18, 5, 4, 2, paper, '#c4a183', '#928499');
+        box(75, 10, 18, 6, 6, 2, '#554555', '#363047', '#26263a');
+        box(77, 12, 20, 2, 2, 12, '#fdc577', '#945f4f', '#433349');
+        for (let u of [169, 185]) rack(u, 15, 1);
+        // Refrigerator and espresso machine occupy the kitchen corner.
+        box(165, 79, 0, 27, 31, 42, '#bad3c7', '#6facaa', '#518893');
+        box(164, 78, 42, 29, 33, 3, '#d2ded2', '#7fa5b3', '#6795a5');
+        line(P(165, 110, 30), P(192, 110, 30), '#385269', 2);
+        box(174, 110, 32, 6, 1, 4, gold, '#ffe596', '#cc824f');
+        box(183, 110, 34, 4, 1, 5, paper, '#d6e1d6', '#aa9da1');
+        box(157, 125, 0, 34, 33, 15, '#a26951', '#97554c', '#714644');
+        box(156, 124, 15, 36, 35, 3, '#e9bc8e', '#d7996d', '#956855');
+        box(163, 128, 18, 19, 16, 15, '#b6614e', '#613442', '#442a38');
+        box(165, 142, 20, 14, 3, 10, '#484455', '#2d2b36', '#423d52');
+        box(161, 127, 32, 22, 18, 3, '#ed9460', '#d26a49', '#9d493a');
+        box(169, 143, 20, 8, 5, 5, '#5c3933', paper, '#dca982');
+        box(161, 144, 27, 3, 2, 3, mint, mint, mint);
+        for (let y of [32, 153]) box(0, y, 12, 3, 8, 45, '#c97168', '#944652', '#b95e60');
+        for (let [x, y] of [
+          [4, 117],
+          [48, 4],
+          [152, 4],
+          [4, 16],
+        ]) {
+          let [a, b] = P(x, y, 50);
+          line([a, b - 9], [a, b], '#271f36');
+          r(a - 2, b, 5, 6, '#e1874e');
+          r(a - 1, b + 1, 3, 4, paper);
+        }
+      }
+      g = flat.getContext('2d');
+      skyline(true);
+      g = rc;
+      function chairAt(x, y) {
+        box(x - 6, y - 7, 3, 13, 12, 4, '#894139', '#402f3e', '#392f47');
+        box(x - 7, y - 7, 7, 15, 14, 4, '#e39051', '#a95645', '#874542');
+        box(x + 4, y - 5, 10, 4, 11, 11, '#ffc581', '#cc7858', '#a45a4d');
+        for (let a of [-5, 5]) {
+          let [i, j] = P(x + a, y, 0);
+          r(i - 2, j, 4, 3, dark);
+        }
+      }
+      function drawHome(t) {
+        g = rc;
+        g.drawImage(flat, 0, 0);
+        const dawn = seen > 0 || phase === 'ending';
+        if (dawn) {
+          g.fillStyle = seen ? '#ffbf6d2e' : `rgba(255,181,103,${clamp((age - sceneAt) / 3500) * 0.19})`;
+          g.fillRect(0, 0, 460, 296);
+        } else {
+          for (let i = 0; i < 172; i++) {
+            let x = (i * 71 + Math.floor(i / 3) * 11) % 460,
+              y = (i * 41 + Math.floor(t * 47)) % 291;
+            if (y < Math.abs(x - 218) / 2 + 7 || x < 47 || x > 419 || y > 275 - Math.abs(x - 246) / 2)
+              line([x, y], [x - 1, y + 3], '#7895b4');
+          }
+        }
+        if (homeState.curtain) {
+          for (let i = 36; i < 154; i++) {
+            let [x, y] = P(1, i, 56);
+            r(x, y, 1, 40, ['#733d55', '#9d5262', '#be6a6c', '#9d5262'][Math.floor(i / 4) % 4]);
+          }
+        }
+        if (homeState.lamp) {
+          const [a, b] = P(77, 11, 31);
+          let gradient = g.createRadialGradient(a, b, 2, a, b, 48);
+          gradient.addColorStop(0, '#ffc87583');
+          gradient.addColorStop(1, '#ffbc5c00');
+          g.fillStyle = gradient;
+          g.fillRect(a - 49, b - 49, 98, 98);
+        }
+        box(
+          73,
+          8,
+          30,
+          10,
+          10,
+          6,
+          homeState.lamp ? gold : '#b68777',
+          homeState.lamp ? paper : '#9f6b6b',
+          homeState.lamp ? orange : '#ac7462',
+        );
+        if (homeState.fridge) {
+          box(166, 111, 3, 22, 1, 25, paper, '#e6eccc', '#a7c0ba');
+          for (let z of [9, 19]) {
+            line(P(166, 112, z), P(188, 112, z), '#7a93a0');
+            for (let x of [169, 179])
+              box(x, 112, z, 4, 3, 6, '#d9ede6', x === 169 ? '#db765d' : '#55a39d', '#44656e');
+          }
+          box(188, 110, 2, 3, 21, 26, '#d7d5c6', '#77b5ae', '#5b8b94');
+        } else {
+          box(167, 111, 12, 3, 2, 13, white, '#d0f4e6', '#729aa5');
+        }
+        if (homeState.coffee) {
+          let [x, y] = P(172, 147, 25);
+          for (let i = 0; i < 4; i++)
+            r(x + Math.round(Math.sin(2 * i + t * 2) * 2), y - ((t * 9 + i * 4) % 17), 2, 3, '#fff4d2ca');
+        }
+        if (homeState.plant) {
+          for (let [x, y] of [
+            [119, 118],
+            [126, 116],
+            [134, 120],
+          ]) {
+            r(x, y, 3, 3, '#ffa8b3');
+            r(x + 1, y + 1, 1, 1, paper);
+          }
+        }
+        if (phase === 'running' || phase === 'review') {
+          const a = P(172, 24, 28);
+          r(...a, 4, 2, phase === 'running' ? (Math.floor(t * 3) % 2 ? mint : paper) : gold);
+        }
+        const buzzing = phase === 'ring' || phase === 'review' || (phase === 'won' && mission < 2);
+        let [px, py] = P(67, 139, 16);
+        if (buzzing) px += Math.round(Math.sin(t * 16));
+        r(px - 5, py - 6, 11, 8, '#162036');
+        r(px - 4, py - 5, 9, 5, buzzing ? mint : '#4c78a1');
+        if (buzzing) {
+          ring(px, py, gold, t);
+          line([px - 8, py - 9], [px - 10, py - 12], gold);
+          line([px + 8, py - 9], [px + 10, py - 12], gold);
+        }
+        if (phase === 'brief' || phase === 'review') {
+          ring(...P(123, 15, 19), mint, t);
+        }
+        let [x, y] = P(hero.x, hero.y, 0);
+        let moving = route.length || keys.size;
+        let bob = moving && !tiny.matches ? Math.floor(t * 8) % 2 : 0;
+        if (route.length) {
+          const point = route[route.length - 1];
+          ring(...P(...point), paper, t);
+        }
+        if (pose !== 'chair') chairAt(...seat);
+        if (pose === 'bed') {
+          [x, y] = P(24, 50, 15);
+        } else if (pose === 'sofa') {
+          [x, y] = P(31, 140, 13);
+        } else if (pose === 'chair') {
+          chairAt(...seat);
+          [x, y] = P(...seat, 8);
+        }
+        if (!pose) {
+          r(x - 10, y - 1, 20, 4, '#35203588');
+          r(x - 5, y + 3, 10, 1, '#30203655');
+        }
+        sprite(3, x, y - bob, bob, pose === 'chair' || pose === 'coffee', Math.floor(t * 3) % 17 === 0);
+        if (phase === 'won' || phase === 'ring') {
+          r(x - 2, y - 15, 1, 1, mint);
+          r(x + 2, y - 15, 1, 1, mint);
+          r(x - 1, y - 14, 3, 1, mint);
+        }
+        if (!moving && !pose && phase !== 'ending') marker(x, y - 37, gold, 'KEZ', true);
+        if (!seen && phase !== 'ending') {
+          kid(0);
+          bus(Math.min(176, 68 + t * 27), false);
+        }
+        if (phase === 'ending' && mission === 0) {
+          const a = (age - sceneAt) / 1600,
+            v = a < 1 ? -74 + 106 * a : a < 2 ? 32 : 32 + Math.min(1, a - 2) * 63;
+          if (a < 1.77) kid(clamp((a - 1.18) / 0.59));
+          bus(v, a >= 1 && a < 2);
+          if (a >= 1.77) {
+            let [u, w] = P(266, v + 41, 7);
+            r(u - 3, w - 2, 6, 5, gold);
+            r(u, w, 2, 2, dark);
+          }
+          if (a > 1) marker(370, 193, gold, a >= 1.77 ? 'Đã đón khách' : 'Mở cửa', true);
+        } else if (seen) {
+          bus(92, false);
+          let [a, b] = P(266, 132, 7);
+          r(a - 3, b - 2, 6, 5, gold);
+          r(a, b, 2, 2, dark);
+        }
+      }
+
+      const jobs = [
+        {
+          name: 'Trạm số 0',
+          client: 'Bác tài · Tuyến 07',
+          msg: '“Chú xem giúp bác. Con bé áo vàng vẫn đứng đợi mà máy cứ bảo chạy thẳng.”',
+          goal: 'Tìm lại trạm 0 mà không đưa ô trống vào lộ trình. Bác tài cần thấy cả ba trạm trước khi xe quay lại.',
+          example: 'Tìm trạm số 0, sửa thử và chờ tôi duyệt.',
+          match: /\b(tram|xe|tuyen|lo trinh|ban do|bus|stop|so 0|ma 0|0)\b/,
+          dest: 'Xe buýt',
+          reply: 'Tin nhắn thoại · Bác tài',
+          result:
+            'Trong tiếng mưa, cửa xe khép lại. “Con chào bác ạ.” Lần này, tôi cười thật. Rồi tôi đạp chân vào cạnh bàn.',
+        },
+        {
+          name: 'Hai ly, ba hóa đơn',
+          client: 'Linh · Quán cà phê',
+          msg: '“Sáng nay mình bán hai ly. Sao sổ lại ghi ba đơn? Đừng xóa nhầm đơn của khách nhé.”',
+          goal: 'Giữ mỗi mã đơn đúng một lần. Chọn cách bàn giao khi quán sắp chốt sổ.',
+          example: 'Kiểm tra đơn trùng, đối chiếu doanh thu.',
+          match: /\b(don|hoa don|trung|doanh thu|so sach|ca phe|order|duplicate|giao dich)\b/,
+          dest: 'Quán của Linh',
+          reply: 'Linh · Đã đối soát',
+          result: '“Đúng hai ly, 70.000 đồng. Hôm nay đến lượt mình mời KEZ một ly.”',
+        },
+        {
+          name: 'Đúng giờ vào lớp',
+          client: 'Thầy Nam · Trường Mây',
+          msg: '“Cả lớp sắp thi. Có 120 em vào cùng lúc, máy trường chỉ chịu được 80. Giúp thầy nhé.”',
+          goal: 'Đảm bảo đủ chỗ cho cả lớp. Chọn giữa chuyển tải nhanh và tăng máy ở cụm hiện tại.',
+          example: 'Chia tải lớp thi sang cụm dự phòng.',
+          match: /\b(tai|cum|du phong|may chu|lop|thi|cloud|server|truong|120|chia luong)\b/,
+          dest: 'Phòng thi',
+          reply: 'Thầy Nam · Đã kết nối',
+          result: '“Thầy vừa điểm danh xong. Đủ 120 em rồi!” Ba ca đã khép lại. Căn hộ vẫn là của bạn.',
+        },
+      ];
+      function newRun() {
+        if (mission === 0) {
+          let source = [0, 7, 12, null],
+            old = source.filter(Boolean),
+            fixed = source.filter((x) => x !== null),
+            a = fixed.slice(),
+            b = old.slice();
+          return {
+            a,
+            b,
+            steps: [
+              `Sổ gốc: ${source.map((v) => v ?? 'trống').join(' · ')}. Bộ lọc chỉ gửi ${old.join(' · ')}.`,
+              `Tách riêng ô trống. Thử lại với ${fixed.join(' · ')} trên cụm A.`,
+              `Cụm A có ${a.length} trạm. Cụm B có ${b.length}. Dừng gửi, yêu cầu đồng bộ.`,
+              'Vá đang chuyển bản thử sang cụm B. Gác đối chiếu từng mã.',
+            ],
+            proof: () =>
+              `Hai cụm thử A và B: ${a.join(' · ')} và ${b.join(' · ')}. Ô trống đã được tách riêng.`,
+            plans: [
+              ['Bản trên xe', 'Đang dùng', old.join(' · ')],
+              ['Bản đồng bộ', 'Đã kiểm thử', a.join(' · ')],
+            ],
+            valid: (k) =>
+              [old, a][k].length === 3 &&
+              a.length === 3 &&
+              b.length === 3 &&
+              [0, 7, 12].every((x) => a.includes(x) && b.includes(x)),
+            fail: 'Gác chặn gửi: thiếu trạm 0. Hãy thử bản đã đồng bộ.',
+            effects: ['', 'Xe đã nhận đủ trạm 0, 7 và 12.'],
+          };
+        }
+        if (mission === 1) {
+          let raw = [
+              ['A17', 30000],
+              ['A17', 30000],
+              ['B19', 40000],
+            ],
+            unique = new Map(raw),
+            sum = [...unique.values()].reduce((a, b) => a + b, 0),
+            amount = sum.toLocaleString('vi-VN');
+          return {
+            a: [...unique.keys()],
+            b: [],
+            steps: [
+              `Ba dòng trong sổ: ${raw.map((r) => r[0]).join(' · ')}. A17 xuất hiện hai lần.`,
+              `Vá giữ ${unique.size} mã và tách riêng dòng A17 bị lặp.`,
+              `Gác cộng 30.000 và 40.000 đồng. Tổng là ${amount} đồng.`,
+              'Đã giữ bản gốc. Lập hai cách bàn giao để Linh chọn thời điểm đóng sổ.',
+            ],
+            proof: () =>
+              `Sổ thử: ${[...unique.keys()].join(' + ')} = ${amount} đồng. Một dòng lặp đang cách ly.`,
+            plans: [
+              ['Chốt sổ ngay', 'Còn 1 dòng chờ soát', '0 phút'],
+              ['Đối soát kỹ', 'Kiểm lại trước khi chốt', '+5 phút'],
+            ],
+            valid: () => sum === 70000 && unique.size === 2,
+            fail: 'Sổ thử chưa khớp. Trả Gác kiểm tra lại.',
+            effects: [
+              'Đã gửi tổng tạm tính. Dòng lặp còn chờ Linh xác nhận.',
+              'Đã soát cả dòng lặp. Quán chốt sổ muộn 5 phút.',
+            ],
+          };
+        }
+        let load = 120,
+          capacity = 80,
+          spare = 60,
+          extra = load - capacity;
+        return {
+          a: [capacity, extra],
+          b: [],
+          steps: [
+            `Có ${load} học sinh. Cụm chính chỉ nhận ${capacity}.`,
+            `Vá giữ ${capacity} chỗ ở A, thử chuyển ${extra} sang B.`,
+            `Cụm B có ${spare} chỗ. Thử tải đồng thời, không bỏ sót em nào.`,
+            'Thử phương án khác: mở thêm máy ở A. Cả hai cách đều đủ chỗ.',
+          ],
+          proof: () => `Đã thử ${capacity} + ${extra} = ${load} chỗ. Dùng cụm B ngay hay đợi máy mới ở A?`,
+          plans: [
+            ['Chuyển tải', 'Dùng dự phòng ngay', '+2 xu'],
+            ['Tăng máy', 'Chờ 3 phút để mở lớp', '+1 xu'],
+          ],
+          valid: (k) => (k === 0 ? spare >= extra : capacity + extra >= load),
+          fail: 'Chưa đủ chỗ. Trả Gác chạy lại.',
+          effects: [
+            'Đã dùng 2 xu. Cả lớp vào học đúng giờ qua hai cụm.',
+            'Tiết kiệm 1 xu. Thầy lùi giờ bắt đầu 3 phút.',
+          ],
+        };
+      }
+      function say(name, msg) {
+        $('who').textContent = name;
+        $('speech').textContent = msg;
+        portrait($('portrait'), 3);
+      }
+      function refresh() {
+        document.body.dataset.phase = phase;
+        const won = phase === 'won',
+          ring = phase === 'ring';
+        $('number').textContent = `Ca 0${mission + 1} / 03`;
+        $('time').textContent =
+          phase === 'ending'
+            ? '05:41'
+            : seen >= 3
+              ? '09:00'
+              : seen === 2
+                ? '07:12'
+                : seen
+                  ? '05:42'
+                  : phase === 'review'
+                    ? '05:33'
+                    : phase === 'running'
+                      ? '05:21'
+                      : '05:12';
+        $('weather').textContent = seen ? 'Trời hửng nắng' : 'Mưa sớm';
+        const target =
+          ring || (won && mission < 2) ? 'phone' : ['brief', 'review', 'running'].includes(phase) ? 'pc' : '';
+        $('state').textContent = {
+          ring: 'Điện thoại đang rung',
+          brief: 'Đã nhận yêu cầu',
+          running: 'Đội đang làm việc',
+          review: 'Chờ KEZ duyệt',
+          ending: 'Xe đang quay lại',
+          won: 'Đã bàn giao',
+        }[phase];
+        $('next').textContent = {
+          ring: 'Chạm điện thoại cạnh sofa để nghe máy.',
+          brief: 'Chạm máy tính hoặc ghế xoay để vào bàn.',
+          running: 'Có thể rời bàn. Các cộng sự vẫn làm việc.',
+          review: 'Máy tính có kết quả. Mở để kiểm tra trước khi gửi.',
+          ending: 'Trạm số 0 đã hiện trên bản đồ của bác tài.',
+          won:
+            mission < 2
+              ? 'Chạm điện thoại nhận ca tiếp theo hoặc dạo quanh căn hộ.'
+              : 'Chạm điện thoại để đọc lại tin nhắn, hoặc chơi lại cả ba ca.',
+        }[phase];
+        $('replay').hidden = !won;
+        for (let o of objects) {
+          let n = $(o.id);
+          n.classList.toggle('goal', o.id === target);
+          n.firstElementChild.textContent =
+            o.id === target
+              ? {
+                  ring: 'A lô, KEZ?',
+                  brief: 'Mở máy',
+                  running: 'Theo dõi',
+                  review: 'Duyệt kết quả',
+                  won: 'Tin nhắn mới',
+                }[phase]
+              : o.name;
+        }
+      }
+      function reset() {
+        draft = '';
+        mission = seen = age = clock = 0;
+        phase = 'ring';
+        job = null;
+        homeState = { lamp: true, curtain: false, coffee: false, fridge: false, plant: false };
+        hero.x = 96;
+        hero.y = 92;
+        seat = [120, 52];
+        pose = '';
+        chairRide = null;
+        keys.clear();
+        route = [];
+        pending = null;
+        selected = -1;
+        jobStep = -1;
+        document.body.dataset.last = '';
+        moveChair();
+        refresh();
+        say(
+          'KEZ · Kỹ sư AI',
+          'Tôi từng lập trình cho mình cười mỗi khi máy báo xanh. Sáng nay tôi đã cười nhầm.',
+        );
+        drawHome(0);
+      }
+      function receive() {
+        draft = '';
+        phase = 'brief';
+        job = null;
+        jobStep = -1;
+        selected = -1;
+        refresh();
+        say(jobs[mission].client, jobs[mission].msg);
+      }
+      function use(id) {
+        if (phase === 'ending') return;
+        document.body.dataset.last = id;
+        const me = 'KEZ · Căn hộ 07';
+        if (id === 'phone') {
+          if (phase === 'ring' || (phase === 'won' && mission < 2)) {
+            if (phase === 'won') mission++;
+            receive();
+          } else if (phase === 'review' || phase === 'running')
+            say(
+              'Ca Trực',
+              phase === 'review' ? 'Bản thử đã sẵn sàng. Mời KEZ kiểm tra trên máy.' : job.steps[jobStep],
+            );
+          else if (phase === 'won') say(jobs[mission].reply, jobs[mission].result);
+          else say(jobs[mission].client, jobs[mission].msg);
+          return;
+        }
+        if (id === 'pc' || id === 'chair') {
+          if (phase === 'ring') {
+            say(me, 'Điện thoại đang rung cạnh sofa. Để tôi nghe khách cần gì đã.');
+            return;
+          }
+          if (phase === 'won') {
+            say('Nhật ký bàn giao', job.effects[selected] + ' ' + jobs[mission].result);
+            return;
+          }
+          seat = [120, 52];
+          hero.x = 120;
+          hero.y = 52;
+          pose = 'chair';
+          moveChair();
+          openPC();
+          return;
+        }
+        if (['lamp', 'fridge', 'curtain'].includes(id)) homeState[id] = !homeState[id];
+        if (id === 'coffee' || id === 'plant') homeState[id] = true;
+        if (['sofa', 'bed', 'coffee'].includes(id)) pose = id;
+        const remarks = {
+          bed:
+            phase === 'running'
+              ? 'Chợp mắt một lát. Đội vẫn đang làm.'
+              : 'Tôi chỉ sạc pin khi nằm trên chiếc giường này. Chạm sàn để đứng dậy.',
+          sofa: 'Một chỗ ngồi rất vừa vặn cho một AI. Chạm sàn để đứng lên.',
+          window: seen
+            ? 'Trời sáng rồi. Chỗ em nhỏ đứng đợi giờ đã trống.'
+            : 'Từ cửa sổ này tôi nhìn thấy một chiếc áo mưa vàng cạnh biển số 0.',
+          curtain: homeState.curtain
+            ? 'Kéo rèm lại. Tiếng mưa nghe rõ hơn.'
+            : 'Rèm đã mở. Tôi nhìn thấy cả con đường.',
+          lamp: homeState.lamp ? 'Đèn bàn sáng rồi.' : 'Đã tắt đèn bàn.',
+          fridge: homeState.fridge ? 'Trong tủ có sữa và một hộp bánh để dành cho ca đêm.' : 'Cửa tủ đã khép.',
+          coffee: 'Cà phê đang bốc khói. Tôi thích mùi của nó hơn vị.',
+          plant: 'Cây đã đủ nước. Một bông hoa vừa nở bên cửa sổ.',
+          server:
+            phase === 'running'
+              ? job.steps[jobStep]
+              : phase === 'review'
+                ? job.proof()
+                : 'Máy chủ ở nhà đang bật. Ba cộng sự của tôi là Dò, Vá và Gác.',
+        };
+        say(me, remarks[id]);
+      }
+      function place(el, x, y) {
+        el.style.left = (x / 460) * 100 + '%';
+        el.style.top = (y / 296) * 100 + '%';
+      }
+      function moveChair() {
+        place($('chair'), ...P(...seat, 12));
+      }
+      for (let o of objects) {
+        let el = document.createElement('button');
+        el.id = o.id;
+        el.className = 'target';
+        el.setAttribute('aria-label', o.name);
+        el.append(document.createElement('span'));
+        place(el, ...P(...o.pos));
+        el.onclick = () => walk(o.id === 'chair' ? seat : o.at, o.id);
+        $('floor').append(el);
+      }
+      // Grid routes use world coordinates, never projected pixels. Clamp floor taps to reachable ground.
+      function gridPath(dest) {
+        let point = [hero.x, hero.y].map((a) => Math.round(a / 4) * 4),
+          key = ([x, y]) => x * 256 + y;
+        // Near a corner, snapping both coordinates down can land inside the furniture.
+        if (!canStand(...point)) {
+          const neighbors = [];
+          for (const dx of [-4, 0, 4]) for (const dy of [-4, 0, 4]) {
+            const x = point[0] + dx, y = point[1] + dy;
+            if (canStand(x, y)) neighbors.push([x, y]);
+          }
+          const distance = ([x,y]) => Math.hypot(x-hero.x,y-hero.y);
+          point = neighbors.sort((a,b) => distance(a)-distance(b))[0];
+        }
+        let queue = [point],
+          parent = new Map([[key(point), null]]),
+          best = point,
+          dist = ([x, y]) => Math.hypot(x - dest[0], y - dest[1]);
+        for (let i = 0; i < queue.length; i++) {
+          let u = queue[i],
+            [x, y] = u;
+          if (dist(u) < dist(best)) best = u;
+          if (dist(u) < 2) break;
+          for (let [a, b] of [
+            [4, 0],
+            [-4, 0],
+            [0, 4],
+            [0, -4],
+            [4, 4],
+            [4, -4],
+            [-4, 4],
+            [-4, -4],
+          ]) {
+            let v = [x + a, y + b];
+            if (parent.has(key(v)) || !canStand(...v) || !canStand(x + a, y) || !canStand(x, y + b)) continue;
+            parent.set(key(v), u);
+            queue.push(v);
+          }
+        }
+        let out = [];
+        for (let v = best; v; v = parent.get(key(v))) out.push(v);
+        return out.reverse();
+      }
+      function releasePose() {
+        pose = '';
+        chairRide = null;
+        keys.clear();
+        route = [];
+        pending = null;
+      }
+      function arrive() {
+        let id = pending;
+        pending = null;
+        route = [];
+        if (id) use(id);
+      }
+      function walk(dest, id) {
+        if (pc.open || phase === 'ending') return;
+        releasePose();
+        document.body.dataset.last = '';
+        pending = id;
+        route = gridPath(dest);
+        if (tiny.matches) {
+          [hero.x, hero.y] = route.at(-1);
+          arrive();
+        }
+        drawHome(clock / 1000);
+      }
+      room.onclick = (e) => {
+        let b = room.getBoundingClientRect(),
+          u = ((e.clientX - b.left) * 460) / b.width - 218,
+          v = ((e.clientY - b.top) * 296) / b.height - 82;
+        walk([v + u / 2, v - u / 2]);
+      };
+      const vectors = {
+        w: [-1, -1],
+        a: [-1, 1],
+        s: [1, 1],
+        d: [1, -1],
+        arrowup: [-1, -1],
+        arrowleft: [-1, 1],
+        arrowdown: [1, 1],
+        arrowright: [1, -1],
+      };
+      document.addEventListener('keydown', (e) => {
+        if (pc.open || e.ctrlKey || e.altKey || e.metaKey || phase === 'ending') return;
+        let key = e.key.toLowerCase();
+        if (Object.hasOwn(vectors, key)) {
+          e.preventDefault();
+          pose = '';
+          route = [];
+          pending = null;
+          chairRide = null;
+          keys.add(key);
+        } else if (key === 'e' && !e.repeat) {
+          e.preventDefault();
+          let near = objects
+            .map((o) => [o.id, Math.hypot(hero.x - o.at[0], hero.y - o.at[1])])
+            .sort((a, b) => a[1] - b[1])[0];
+          if (near[1] <= 29) $(near[0]).click();
+          else say('KEZ', 'Đến gần một vật rồi nhấn E, hoặc chạm thẳng vào nó.');
+        }
+      });
+      window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+      window.addEventListener('blur', () => keys.clear());
+      function move(dt) {
+        if (pc.open) return;
+        if (chairRide) {
+          const f = 1 - Math.pow(1 - clamp((age - chairRide.start) / 1150), 3);
+          const [x, y] = lerp([120, 52], [148, 96], f);
+          if (canStand(x, y)) {
+            seat = [x, y];
+            hero.x = x;
+            hero.y = y;
+            moveChair();
+          }
+          if (f === 1) chairRide = null;
+          return;
+        }
+        if (keys.size) {
+          const [a, b] = [...keys].reduce(([x, y], k) => [x + vectors[k][0], y + vectors[k][1]], [0, 0]),
+            n = Math.hypot(a, b) || 1;
+          let x = hero.x + (a / n) * dt * 0.085,
+            y = hero.y + (b / n) * dt * 0.085;
+          if (canStand(x, hero.y)) hero.x = x;
+          if (canStand(hero.x, y)) hero.y = y;
+          return;
+        }
+        let remaining = dt * 0.125;
+        while (route.length && remaining > 0) {
+          let [x, y] = route[0],
+            d = Math.hypot(x - hero.x, y - hero.y);
+          if (d <= remaining) {
+            hero.x = x;
+            hero.y = y;
+            remaining -= d;
+            route.shift();
+            if (!route.length) {
+              arrive();
+              break;
+            }
+          } else {
+            hero.x += ((x - hero.x) * remaining) / d;
+            hero.y += ((y - hero.y) * remaining) / d;
+            break;
+          }
+        }
+      }
+      $('replay').onclick = () => {
+        reset();
+        $('phone').focus({ preventScroll: true });
+      };
+
+      const unit = 3000;
+      let draft = '',
+        parcel = null;
+      const icon = (path) =>
+        `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+      const appArt = icon('M12 3v4M6 11h12v9H6zM3 16h3m12 0h3M10 15v1m4-1v1M9 7h6');
+      const targetArt = [
+        icon('M4 16V6q0-3 8-3t8 3v10q0 3-3 3H7q-3 0-3-3ZM4 12h16M7 15h1m8 0h1M7 19v2m10-2v2'),
+        icon('M4 6h13v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 7h2q5 3-2 7M2 21h19'),
+        icon('M3 8l9-5 9 5-9 5zM6 10v7q6 5 12 0v-7M21 8v10'),
+      ];
+      function report(i, line) {
+        portrait($('badge'), i);
+        $('agentName').textContent =
+          people[i].name + ' · ' + ['Tìm dấu vết', 'Sửa bản thử', 'Kiểm tra', 'Kỹ sư hệ thống'][i];
+        $('agentName').style.color = people[i].c;
+        $('agentLine').textContent = line;
+      }
+      function monitor(name, markup) {
+        pc.dataset.screen = name;
+        $('osStatus').textContent = {
+          mail: 'Hộp thư khách hàng',
+          compose: 'Ca Trực · Giao việc',
+          running: 'Ca Trực · Đang xử lý',
+          review: 'Ca Trực · Duyệt kết quả',
+        }[name];
+        work.innerHTML = markup;
+        pc.scrollTop = 0;
+        look = -1;
+        focusTimer = 0;
+        drawOffice();
+      }
+      function openPC() {
+        keys.clear();
+        pc.showModal();
+        let j = jobs[mission];
+        if (phase === 'brief') {
+          monitor(
+            'mail',
+            `<div class="customer">${j.client}</div><h2>${j.name}</h2><p>${j.msg}</p><p id="evidence">${j.goal}</p><button id="app"><span class="appIcon">${appArt}</span><span><b>Mở Ca Trực</b><small>Ứng dụng điều phối do KEZ viết</small></span></button><small>Chạm ra ngoài hoặc nhấn Esc để rời bàn.</small>`,
+          );
+          report(
+            3,
+            'Tôi viết ba cộng sự để làm việc từ xa. Họ được thử mọi cách, nhưng chỉ tôi mới được gửi bản cuối.',
+          );
+          $('app').onclick = compose;
+          $('app').focus({ preventScroll: true });
+        } else if (phase === 'running') runningScreen();
+        else if (phase === 'review') reviewScreen();
+      }
+      function leavePC() {
+        if (!pc.open) return;
+        if ($('command')) draft = $('command').value;
+        clearParcel();
+        pc.close();
+        pose = '';
+        keys.clear();
+        drawHome(clock / 1000);
+      }
+      $('exit').onclick = leavePC;
+      pc.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        leavePC();
+      });
+      pc.onclick = (e) => {
+        if (e.target === pc) {
+          let b = pc.getBoundingClientRect();
+          if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) leavePC();
+        }
+      };
+      function compose() {
+        let j = jobs[mission];
+        monitor(
+          'compose',
+          `<div class="customer">${j.client}</div><h2>${j.name}</h2><p>${j.goal}</p><form id="dispatch"><label for="command">Giao việc cho cả đội</label><input id="command" autocomplete="off" maxlength="220" enterkeyhint="send" placeholder="Viết lệnh, nhấn Enter…" aria-describedby="advice"><p id="advice" role="status">Enter để gửi. Có thể chạm câu gợi ý để điền.</p><button type="button" class="sample" id="sample">“${j.example}”</button></form><small>Mô phỏng cục bộ, hiểu từ khóa tiếng Việt. Không nhập dữ liệu riêng.</small>`,
+        );
+        report(3, 'Một lệnh là đủ. Tôi sẽ xem bản thử trước khi bàn giao.');
+        let input = $('command');
+        input.value = draft;
+        input.focus();
+        $('sample').onclick = () => {
+          input.value = j.example;
+          input.focus();
+        };
+        $('dispatch').onsubmit = (e) => {
+          e.preventDefault();
+          let text = input.value.trim();
+          let rule = parseOrder(text);
+          if (rule.error) {
+            $('advice').textContent = rule.error;
+            input.focus();
+            return;
+          }
+          draft = '';
+          startWork(rule);
+        };
+      }
+      function parseOrder(text) {
+        const s = text
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+        const request = s.replace(/\b(dung|khong|khoan) (duoc )?(xoa|ghi de|tu duyet|gui ngay)\b/g, '');
+        if (/\b(xoa|huy|bo qua|ghi de|pha|drop|delete|gui ngay|tu duyet|khong can duyet)\b/.test(request))
+          return {
+            error: 'Tôi chỉ làm trên bản sao. Hãy yêu cầu kiểm tra hoặc sửa thử, không xóa hay gửi thẳng.',
+          };
+        if (/\b(khong|dung|khoan) (sua|lam|tim|chay|kiem tra|xu ly)\b/.test(s))
+          return { error: 'Đã dừng. Hãy nói rõ việc bạn muốn đội thực hiện.' };
+        if (mission === 0 && /\b(tram|ma) (so )?([1-9]\d*|khac)\b/.test(s))
+          return { error: 'Bác tài báo mất trạm số 0. Bạn muốn kiểm tra trạm 0 chứ?' };
+        if (!jobs[mission].match.test(s))
+          return {
+            error: `Bạn muốn xử lý gì trong ca “${jobs[mission].name}”? Hãy nêu đối tượng như trong gợi ý.`,
+          };
+        if (
+          !/\b(tim|sua|kiem|khoi phuc|loc|dong bo|thu|xu ly|chuyen|doi soat|chia|tang|giam|chay|dieu tra|du phong|fix|phan tich|mo rong|can bang|giai quyet|tra cuu|truy|soat|phuc hoi|dieu phoi|khac phuc)\b/.test(
+            s,
+          )
+        )
+          return { error: 'Đã rõ đối tượng. Bạn muốn tìm lỗi, chạy thử hay khôi phục?' };
+        return {
+          text,
+          fast: /\b(nhanh|gap|khan|ngay|som)\b/.test(s),
+          audit: /\b(ky|doi soat|an toan|chi tiet|toan bo)\b/.test(s),
+        };
+      }
+      function startWork(rule, retry = false) {
+        if ((!retry && phase !== 'brief') || (retry && phase !== 'review')) return;
+        job = newRun();
+        job.rule = rule;
+        job.rechecked = retry;
+        job.duration = retry ? 1050 : rule.audit ? 3550 : rule.fast ? 2050 : unit;
+        if (retry) job.steps[0] = 'Đã nhận lại bản thử. Dò đối chiếu từng dòng với yêu cầu gốc.';
+
+        phase = 'running';
+        sceneAt = age;
+        jobStep = 0;
+        selected = -1;
+        refresh();
+        say('Ca Trực · Đang xử lý', 'Dò nhận việc. Tôi đi pha cà phê trong lúc chờ cũng được.');
+        runningScreen();
+        if (tiny.matches) completeWork();
+      }
+      function runningScreen() {
+        monitor(
+          'running',
+          `<div class="customer">${jobs[mission].client}</div><h2>Ca Trực</h2><p id="given"></p><div class="progress">${'<i></i>'.repeat(4)}</div><div id="staff">${people
+            .slice(0, 3)
+            .map(
+              (a, i) =>
+                `<div class="staff" id="staff${i}"><canvas id="face${i}" width="32" height="32" aria-hidden="true"></canvas><strong style="color:${a.c}">${a.name}</strong><span></span></div>`,
+            )
+            .join(
+              '',
+            )}</div><p id="evidence"></p><small>Chạm một cộng sự trong phòng để xem việc. Rời bàn không ngắt ca.</small>`,
+        );
+        $('given').textContent =
+          '“' +
+          job.rule.text +
+          '” · ' +
+          (job.rechecked
+            ? 'Kiểm tra lại'
+            : job.rule.audit
+              ? 'Soát kỹ'
+              : job.rule.fast
+                ? 'Ưu tiên nhanh'
+                : 'Chạy thử');
+        for (let i = 0; i < 3; i++) portrait($('face' + i), i);
+        updateWork();
+      }
+      function updateWork() {
+        if (!pc.open || phase !== 'running') return;
+        let step = jobStep;
+        const states = [
+          ['Đọc yêu cầu', 'Đợi dữ liệu', 'Chuẩn bị kiểm thử'],
+          ['Đã tìm nguyên nhân', 'Sửa trên bản sao', 'Đọc điều kiện'],
+          ['Đã đối chiếu', 'Đã có bản thử', 'So sánh hai phương án'],
+          ['Đã đối chiếu', 'Đồng bộ kết quả', 'Kiểm tra lần cuối'],
+        ][step];
+        for (let i = 0; i < 3; i++) {
+          let row = $('staff' + i);
+          row.classList.toggle('current', i === Math.min(step, 2));
+          row.lastElementChild.textContent = states[i];
+        }
+        work
+          .querySelectorAll('.progress i')
+          .forEach((e, i) => (e.className = i < step ? 'done' : i === step ? 'live' : ''));
+        $('evidence').textContent = job.steps[step];
+        report(Math.min(step, 2), states[Math.min(step, 2)] + '. Chưa gửi cho khách.');
+      }
+      function completeWork() {
+        if (phase !== 'running') return;
+        job.b.splice(0, job.b.length, ...job.a);
+        phase = 'review';
+        jobStep = 4;
+        refresh();
+        say('Gác · Chờ duyệt', 'Đã thử xong. Chưa có gì được gửi cho khách.');
+        if (pc.open) reviewScreen();
+      }
+      function reviewScreen() {
+        let j = jobs[mission];
+        selected = -1;
+        monitor(
+          'review',
+          `<div class="customer">${j.client}</div><h2>Kiểm tra trước khi gửi</h2><p id="evidence">${job.rechecked ? 'Đã kiểm tra lại. ' : ''}${job.proof()}</p>${job.plans.map(([name, sub, data], i) => `<button class="ticket" id="sheet${i}" aria-pressed="false"><span><strong>${name}</strong><small>${sub}</small></span><span class="route">${data}</span></button>`).join('')}<div class="deliver"><button id="returnWork">Trả Gác soát lại</button><button id="destination">${targetArt[mission]}<span>${j.dest}</span></button></div><p id="notice" role="status" tabindex="-1">Kéo phiếu đến ${j.dest.toLowerCase()} hoặc chọn phiếu rồi chạm nơi nhận để duyệt.</p>`,
+        );
+        report(2, mission === 0 ? 'Đối chiếu màn hình bác tài. Có đủ 0, 7, 12 và không có mã trống?' : j.goal);
+        $('returnWork').onclick = () => {
+          clearParcel();
+          startWork(job.rule, true);
+        };
+        $('destination').onclick = deliver;
+        for (let i = 0; i < 2; i++) {
+          let el = $('sheet' + i);
+          el.onclick = () => selectSheet(i);
+          el.onpointerdown = (e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            el.setPointerCapture(e.pointerId);
+            parcel = { x: e.clientX, y: e.clientY, i, id: e.pointerId };
+          };
+          el.onpointermove = (e) => {
+            if (!parcel || parcel.id !== e.pointerId) return;
+            if (!$('parcel') && Math.hypot(e.clientX - parcel.x, e.clientY - parcel.y) < 5) return;
+            if (!$('parcel')) {
+              selectSheet(i);
+              let floating = document.createElement('div');
+              floating.id = 'parcel';
+              floating.className = 'ticket';
+              floating.setAttribute('aria-hidden', 'true');
+              floating.innerHTML = el.innerHTML;
+              pc.append(floating);
+            }
+            let floating = $('parcel');
+            floating.style.left = e.clientX + 'px';
+            floating.style.top = e.clientY + 'px';
+          };
+          el.onpointerup = (e) => {
+            if (!parcel || parcel.id !== e.pointerId) return;
+            const dragging = !!$('parcel');
+            clearParcel();
+            if (!dragging) return;
+            let b = $('destination').getBoundingClientRect();
+            if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom)
+              deliver();
+          };
+          el.onpointercancel = clearParcel;
+        }
+      }
+      function clearParcel() {
+        parcel = null;
+        $('parcel')?.remove();
+      }
+      function selectSheet(i) {
+        if (phase !== 'review') return;
+        selected = i;
+        for (let j = 0; j < 2; j++) $('sheet' + j).setAttribute('aria-pressed', String(i === j));
+        $('destination').classList.add('loaded');
+        $('notice').textContent =
+          'Đã chọn “' + job.plans[i][0] + '”. Chạm ' + jobs[mission].dest.toLowerCase() + ' để gửi.';
+      }
+      function deliver() {
+        if (phase !== 'review') return;
+        if (selected < 0) {
+          $('notice').textContent = 'Chọn một phiếu trước khi gửi.';
+          return;
+        }
+        if (!job.valid(selected)) {
+          $('notice').textContent = job.fail;
+          report(2, job.fail);
+          $('destination').classList.remove('loaded');
+          $('sheet' + selected).setAttribute('aria-pressed', 'false');
+          selected = -1;
+          return;
+        }
+        leavePC();
+        phase = 'ending';
+        sceneAt = age;
+        refresh();
+        $('state').textContent = mission === 0 ? 'Xe đang quay lại' : 'Đang bàn giao';
+        $('next').textContent = mission === 0 ? 'Nhìn sang trạm 0 ở góc phải.' : 'Đang chờ khách xác nhận.';
+        say('KEZ · Đã duyệt', job.effects[selected]);
+        if (tiny.matches) win();
+      }
+      function win() {
+        phase = 'won';
+        seen = mission + 1;
+        refresh();
+        say(jobs[mission].reply, (mission ? job.effects[selected] + ' ' : '') + jobs[mission].result);
+        if (!mission) {
+          pose = 'chair';
+          if (tiny.matches) {
+            seat = [148, 96];
+            [hero.x, hero.y] = seat;
+            moveChair();
+          } else chairRide = { start: age };
+        }
+        $('replay').focus({ preventScroll: true });
+      }
+      for (let i = 0; i < 3; i++) {
+        let b = document.createElement('button');
+        b.id = 'agent' + i;
+        b.className = 'staffPin';
+        b.setAttribute('aria-label', 'Xem việc của ' + people[i].name);
+        b.onclick = () => {
+          let line = [
+            'Tôi tìm nơi dữ liệu bị thất lạc.',
+            'Tôi chỉ sửa trên một bản sao.',
+            'Tôi kiểm tra và giữ bản thử chờ KEZ duyệt.',
+          ][i];
+          if (job && jobStep >= i) line = i === 2 && phase === 'review' ? job.proof() : job.steps[i];
+          report(i, line);
+          focusTimer = age + 2400;
+          look = i;
+          drawOffice();
+        };
+        $('officeFrame').append(b);
+      }
+      function drawOffice() {
+        g = ctx;
+        g.drawImage(layer, 0, 0);
+        const running = phase === 'running',
+          index = clamp(jobStep, 0, 2),
+          who = index,
+          elapsed = age - sceneAt,
+          f = running ? (elapsed / job.duration) % 1 : 0,
+          s = running ? Math.floor(f * 3) : -1,
+          p = (f * 3) % 1,
+          t = clock / 1000,
+          color = people[who].c,
+          beat = Math.floor(t * 6) % 2,
+          done = jobStep >= 2;
         let pipe = [
           [24, 81],
           [54, 81],
@@ -1520,12 +2732,12 @@
         });
 
         let [x, y] = poses[who];
-        if (!won && !ending) {
+        if (running || phase === 'review') {
           if (!running) ring(...poses[3], gold, t);
           ring(x, y, color, t);
-          if (s <= 0)
+          if (s <= 0 && (running || phase === 'review'))
             link(poses[3], poses[who], s === 0 ? Math.min(1, p * 3) : t % 1, color, s === 0 && p < 0.33);
-          if (s === 2) link(poses[who], poses[3], Math.min(1, p * 1.2), color, true);
+          if (s === 2) link(poses[who], poses[who + 1], Math.min(1, p * 1.2), color, true);
           if (!running && index > 0) link(poses[who - 1], poses[who], t % 1, '#cdc0fb', false);
           if (s === 1)
             link(
@@ -1585,7 +2797,7 @@
         }
 
         poses.forEach(([q, v], k) => {
-          let active = k === who && !won && !ending;
+          let active = k === who && (running || phase === 'review');
           let text = people[k].name;
           if (active && running) text += ' · ' + ['nhận việc', 'đang làm', 'báo cáo'][s];
           if (k === 1 && who === 0 && running && s === 1) return;
@@ -1598,58 +2810,43 @@
             active || k === 3,
           );
         });
-        if (attempt !== null) {
-          let label = [
-            ['Trùng 0', '', 'Thiếu 0'],
-            ['Lọt ô trống', 'Thiếu 0', ''],
-            ['', 'Xe chưa nhận', 'Bản cũ'],
-          ][index][attempt];
-          let point = [
-            [132, 78],
-            [vx, vy - 12],
-            [354, 113],
-          ][index];
-          marker(...point, '#ff907d', label, true);
+
+        for (let k = 0; k < 3; k++) {
+          let [x, y] = poses[k];
+          place($('agent' + k), x, y - 12);
+          if (k === look && age < focusTimer) ring(x, y, people[k].c, t);
         }
-        if (won || ending) {
-          let amount = won ? 3 : elapsed / unit;
-          let busY = amount < 1 ? -74 + amount * 106 : amount < 2 ? 32 : 32 + Math.min(1, amount - 2) * 56;
-          if (amount < 1.77) kid(Math.max(0, (amount - 1.18) / 0.59));
-          bus(busY, amount >= 1 && amount < 2);
-          if (amount > 1.76) {
-            let [u, v] = P(266, busY + 41, 7);
-            r(u - 3, v - 2, 6, 5, gold);
-            r(u, v, 2, 2, dark);
-          }
-          if (amount > 1.1) marker(373, 193, gold, amount >= 1.77 ? 'Đã đón khách' : 'Mở cửa', true);
-        } else {
+        if (!seen) {
           kid(0);
-          let v = mode === 'ready' && index === 0 ? 72 + Math.min(80, t * 19) : 150;
-          bus(v, false);
+          bus(146, false);
         }
       }
-      function frame(now) {
-        let delta = Math.min(100, now - last);
-        if (delta > 42) {
-          last = now;
-          if (!paused && !tiny.matches && !document.hidden) {
-            clock += delta;
-            if (mode === 'running' || mode === 'ending') {
-              elapsed += delta;
-              if (elapsed >= unit * 3) finish();
-              else stage();
+      function tick(now) {
+        let dt = Math.min(65, now - lastFrame);
+        if (dt >= 30) {
+          lastFrame = now;
+          if (!document.hidden) {
+            age += dt;
+            if (!tiny.matches) clock += dt;
+            move(dt);
+            if (phase === 'running') {
+              const k = Math.floor((age - sceneAt) / job.duration);
+              if (k >= 4 || tiny.matches) completeWork();
+              else if (k !== jobStep) {
+                jobStep = k;
+                updateWork();
+                if (!pc.open) say(people[Math.min(k, 2)].name + ' · Ca Trực', job.steps[k]);
+              }
             }
-            draw();
+            if (phase === 'ending' && (tiny.matches || age - sceneAt >= (mission ? 1450 : 4800))) win();
+            if (pc.open) drawOffice();
+            else drawHome(clock / 1000);
           }
         }
-        requestAnimationFrame(frame);
+        requestAnimationFrame(tick);
       }
-      tiny.onchange = () => {
-        if (tiny.matches && (mode === 'running' || mode === 'ending')) finish();
-        else draw();
-      };
-      ready(true);
-      requestAnimationFrame(frame);
+      reset();
+      requestAnimationFrame(tick);
     </script>
   </body>
 </html>
